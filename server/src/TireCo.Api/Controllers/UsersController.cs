@@ -19,7 +19,7 @@ public class UsersController(IUserService users) : ControllerBase
     public Task<UserDto> Create(CreateUserRequest request, CancellationToken ct) => users.CreateAsync(request, ct);
 
     [HttpPut("users/{id:int}")]
-    public Task<UserDto> Update(int id, UpdateUserRequest request, CancellationToken ct) => users.UpdateAsync(id, request, ct);
+    public Task<UserDto> Update(int id, UpdateUserRequest request, CancellationToken ct) => users.UpdateAsync(id, request, User.GetUserId(), ct);
 
     [HttpPost("users/{id:int}/deactivate")]
     public Task<UserDto> Deactivate(int id, CancellationToken ct) => users.SetActiveAsync(id, false, User.GetUserId(), ct);

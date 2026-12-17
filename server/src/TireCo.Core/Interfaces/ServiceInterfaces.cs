@@ -9,7 +9,7 @@ public interface IUserService
     Task<IReadOnlyList<UserDto>> ListAsync(string? search, CancellationToken ct);
     Task<UserDto> GetAsync(int id, CancellationToken ct);
     Task<UserDto> CreateAsync(CreateUserRequest request, CancellationToken ct);
-    Task<UserDto> UpdateAsync(int id, UpdateUserRequest request, CancellationToken ct);
+    Task<UserDto> UpdateAsync(int id, UpdateUserRequest request, int actingUserId, CancellationToken ct);
     Task<UserDto> SetActiveAsync(int id, bool active, int actingUserId, CancellationToken ct);
     Task ResetPasswordAsync(int id, ResetPasswordRequest request, CancellationToken ct);
     Task<UserDto> UnlockAsync(int id, CancellationToken ct);

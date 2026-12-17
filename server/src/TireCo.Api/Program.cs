@@ -29,6 +29,17 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme).AddJw
         ValidIssuer = jwt.Issuer, ValidAudience = jwt.Audience, IssuerSigningKey = jwt.SigningKey,
         RoleClaimType = "role", NameClaimType = "name", ClockSkew = TimeSpan.Zero,
     };
+    // A deactivated user's token must stop working at once, not when it expires.
+    o.Events = new()
+    {
+        OnTokenValidated = async ctx =>
+        {
+            var db = ctx.HttpContext.RequestServices.GetRequiredService<TireCoDbContext>();
+            var id = ctx.Principal!.GetUserId();
+            if (!await db.Users.AnyAsync(u => u.UserId == id && u.IsActive, ctx.HttpContext.RequestAborted))
+                ctx.Fail("User is inactive.");
+        },
+    };
 });
 // Anything without an explicit [Authorize] or [AllowAnonymous] still requires a signed-in user.
 builder.Services.AddAuthorizationBuilder()
