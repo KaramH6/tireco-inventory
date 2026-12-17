@@ -48,9 +48,7 @@ public class AuthService(IDataAccess db, IPasswordHasher<User> hasher, ITokenIss
         if (hasher.VerifyHashedPassword(user, user.PasswordHash, request.CurrentPassword) == PasswordVerificationResult.Failed)
             throw new BusinessRuleException("Current password is incorrect.", nameof(request.CurrentPassword));
 
-        var minLength = await db.GetIntSettingAsync(SettingKeys.PasswordMinLength, ct);
-        if (request.NewPassword.Length < minLength)
-            throw new BusinessRuleException($"Password must be at least {minLength} characters.", nameof(request.NewPassword));
+        await db.EnsurePasswordLengthAsync(request.NewPassword, nameof(request.NewPassword), ct);
 
         user.PasswordHash = hasher.HashPassword(user, request.NewPassword);
         await db.SaveChangesAsync(ct);

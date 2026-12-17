@@ -15,4 +15,11 @@ public static class DataAccessExtensions
 {
     public static async Task<int> GetIntSettingAsync(this IDataAccess db, string key, CancellationToken ct) =>
         int.Parse((await db.AppSettings.AsNoTracking().SingleAsync(s => s.SettingKey == key, ct)).SettingValue);
+
+    public static async Task EnsurePasswordLengthAsync(this IDataAccess db, string password, string field, CancellationToken ct)
+    {
+        var min = await db.GetIntSettingAsync(SettingKeys.PasswordMinLength, ct);
+        if (password.Length < min)
+            throw new Exceptions.BusinessRuleException($"Password must be at least {min} characters.", field);
+    }
 }

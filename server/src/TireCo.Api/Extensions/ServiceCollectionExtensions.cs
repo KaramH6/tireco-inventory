@@ -18,6 +18,12 @@ public static class ServiceCollectionExtensions
         services.AddScoped<IDataAccess>(sp => sp.GetRequiredService<TireCoDbContext>());
 
         services.AddScoped<IAuthService, AuthService>();
+        services.AddScoped<IUserService, UserService>();
+        services.AddScoped<ISettingsService, SettingsService>();
+        services.AddScoped<ICatalogueService, CatalogueService>();
+        services.AddScoped<IStockMovementService, StockMovementService>();
+        services.AddScoped<IVehicleJobService, VehicleJobService>();
+        services.AddScoped<IReportService, ReportService>();
         return services;
     }
 }

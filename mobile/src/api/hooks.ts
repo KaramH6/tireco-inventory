@@ -1,0 +1,53 @@
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { useFocusEffect } from 'expo-router';
+import { api, ApiError } from './client';
+
+const message = (e: unknown) => (e instanceof ApiError ? e.message : 'Something went wrong. Please try again.');
+
+// GET on focus (so lists refresh after returning from a form). Pass path = null to skip.
+export function useLoad<T>(path: string | null, params?: object) {
+  const [state, setState] = useState<{ data?: T; error?: string; loading: boolean }>({ loading: !!path });
+  const latest = useRef(0);
+  const key = `${path}${JSON.stringify(params ?? {})}`;
+  const load = useCallback(() => {
+    if (!path) return;
+    const id = ++latest.current;
+    api.get<T>(path, params)
+      .then((data) => id === latest.current && setState({ data, loading: false }))
+      .catch((e) => id === latest.current && setState((s) => ({ ...s, error: message(e), loading: false })));
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- key stands for path and params
+  }, [key]);
+  useFocusEffect(load);
+  return { ...state, reload: load, setData: (data: T) => setState({ data, loading: false }) };
+}
+
+// Runs a write; ApiError field errors land under the fields, anything else in the banner.
+export function useSubmit() {
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
+  const [fields, setFields] = useState<Record<string, string[]>>({});
+  const run = useCallback(async (action: () => Promise<unknown>) => {
+    setBusy(true); setError(''); setFields({});
+    try {
+      await action();
+      return true;
+    } catch (e) {
+      const apiError = e instanceof ApiError ? e.fieldErrors : {};
+      setFields(apiError);
+      setError(Object.keys(apiError).length ? '' : message(e)); // field errors already say what is wrong
+      return false;
+    } finally {
+      setBusy(false);
+    }
+  }, []);
+  return { busy, error, fields, run };
+}
+
+export function useDebounced<T>(value: T, ms = 300) {
+  const [debounced, setDebounced] = useState(value);
+  useEffect(() => {
+    const t = setTimeout(() => setDebounced(value), ms);
+    return () => clearTimeout(t);
+  }, [value, ms]);
+  return debounced;
+}
