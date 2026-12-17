@@ -47,7 +47,7 @@ const styles = StyleSheet.create({
   base: { height: 48, alignItems: 'center', justifyContent: 'center', borderRadius: radius.sm, borderWidth: 1 },
   primary: { backgroundColor: colors.primary, borderColor: colors.primary },
   outline: { backgroundColor: colors.surface, borderColor: colors.primary },
-  dark: { paddingHorizontal: spacing.md, height: 36, justifyContent: 'center', borderRadius: radius.sm, backgroundColor: colors.charcoal },
+  dark: { paddingHorizontal: spacing.md, minHeight: 44, justifyContent: 'center', borderRadius: radius.sm, backgroundColor: colors.charcoal },
   dimmed: { opacity: 0.6 },
   label: typography.button,
   link: { ...typography.button, color: colors.primary },

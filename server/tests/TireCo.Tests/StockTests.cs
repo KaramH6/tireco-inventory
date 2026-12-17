@@ -117,4 +117,14 @@ public class StockTests(ApiFactory factory) : IClassFixture<ApiFactory>
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
         Assert.Equal(5, (await manager.GetJson<ProductDetail>($"/api/products/{product.ProductId}")).QuantityOnHand);
     }
+
+    [Fact]
+    public async Task Absurd_quantity_is_a_field_error_on_quantity()
+    {
+        var manager = await Manager();
+        var product = await manager.NewProduct();
+        var response = await manager.PostJson("/api/stock-movements/stock-in", new StockInRequest(product.ProductId, 1_000_001, null, null, null));
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        Assert.Contains("quantity", await response.ErrorFields());
+    }
 }

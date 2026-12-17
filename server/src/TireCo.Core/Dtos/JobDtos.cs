@@ -19,4 +19,4 @@ public record JobPartDto(int MovementId, int ProductId, string ProductCode, stri
 public record JobDetail(int JobId, string JobNumber, string PlateNumber, string Make, string Model, DateTime DateOpened,
     DateTime? DateClosed, JobStatus Status, string OpenedByName, IReadOnlyList<JobPartDto> Parts, decimal TotalPartsCost);
 
-public record IssuePartRequest(int ProductId, [Range(1, int.MaxValue)] int Quantity);
+public record IssuePartRequest(int ProductId, [Range(1, 1_000_000)] int Quantity);

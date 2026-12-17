@@ -5,15 +5,15 @@ namespace TireCo.Core.Dtos;
 
 public record StockInRequest(
     int ProductId,
-    [Range(1, int.MaxValue)] int Quantity,
+    [Range(1, 1_000_000)] int Quantity,
     DateTime? MovementDate,
     [StringLength(100)] string? SupplierName,
     [StringLength(50)] string? DeliveryNoteNo);
 
-public record StockOutRequest(int ProductId, [Range(1, int.MaxValue)] int Quantity, [Required, StringLength(200)] string Reason);
+public record StockOutRequest(int ProductId, [Range(1, 1_000_000)] int Quantity, [Required, StringLength(200)] string Reason);
 
 // The service saves CountedQuantity - QuantityOnHand as the movement quantity.
-public record AdjustmentRequest(int ProductId, [Range(0, int.MaxValue)] int CountedQuantity, [Required, StringLength(200)] string Reason);
+public record AdjustmentRequest(int ProductId, [Range(0, 1_000_000)] int CountedQuantity, [Required, StringLength(200)] string Reason);
 
 public record MovementQuery(int ProductId, [Range(1, int.MaxValue)] int Page = 1, [Range(1, 100)] int PageSize = 20);
 

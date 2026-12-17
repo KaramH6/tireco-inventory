@@ -28,14 +28,15 @@ export default function JobDetails() {
   const [quantity, setQuantity] = useState(1);
 
   const issue = async () => {
-    if (!product || !(await confirmDialog('Issue part', `Issue ${quantity} × ${product.name} to this job? Stock is reduced immediately.`, 'Issue'))) return;
-    if (await run(async () => setData(await api.post<JobDetail>(`/api/jobs/${id}/parts`, { productId: product.productId, quantity })))) {
+    if (!product) return;
+    const ask = () => confirmDialog('Issue part', `Issue ${quantity} × ${product.name} to this job? Stock is reduced immediately.`, 'Issue');
+    if (await run(async () => setData(await api.post<JobDetail>(`/api/jobs/${id}/parts`, { productId: product.productId, quantity })), ask)) {
       setIssuing(false); setProduct(null); setQuantity(1);
     }
   };
   const close = async () => {
-    if (!(await confirmDialog('Close job', 'No more parts can be issued once the job is closed.', 'Close job'))) return;
-    await run(async () => setData(await api.post<JobDetail>(`/api/jobs/${id}/close`)));
+    await run(async () => setData(await api.post<JobDetail>(`/api/jobs/${id}/close`)),
+      () => confirmDialog('Close job', 'No more parts can be issued once the job is closed.', 'Close job'));
   };
 
   return (

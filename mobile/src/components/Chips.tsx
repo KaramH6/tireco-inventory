@@ -12,7 +12,7 @@ export function Chips<T extends string | undefined>({ options, value, onChange }
         const selected = o.value === value;
         return (
           <Pressable
-            key={o.label} accessibilityRole="button" accessibilityLabel={o.label} accessibilityState={{ selected }}
+            key={o.label} accessibilityRole="button" accessibilityLabel={o.label} accessibilityState={{ selected }} hitSlop={6}
             onPress={() => onChange(o.value)} style={[styles.chip, selected && styles.selected]}>
             <Text style={[styles.label, selected && { color: colors.charcoal }]}>{o.label}</Text>
           </Pressable>
