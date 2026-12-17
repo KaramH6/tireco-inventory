@@ -8,11 +8,11 @@ type Tab = { name: string; title: string; icon: keyof typeof Ionicons.glyphMap }
 
 const tabs: Tab[] = [
   { name: 'index', title: 'Home', icon: 'home-outline' },
-  { name: 'products/index', title: 'Products', icon: 'cube-outline' },
+  { name: 'products', title: 'Products', icon: 'cube-outline' },
   { name: 'stock/index', title: 'Stock', icon: 'swap-vertical-outline' },
-  { name: 'jobs/index', title: 'Jobs', icon: 'car-outline' },
+  { name: 'jobs', title: 'Jobs', icon: 'car-outline' },
   { name: 'reports/index', title: 'Reports', icon: 'bar-chart-outline' },
-  { name: 'users/index', title: 'Users', icon: 'people-outline' },
+  { name: 'users', title: 'Users', icon: 'people-outline' },
   { name: 'settings/index', title: 'Settings', icon: 'settings-outline' },
   { name: 'account/index', title: 'Account', icon: 'person-circle-outline' },
 ];
@@ -20,9 +20,9 @@ const tabs: Tab[] = [
 // Which tabs each role sees. The server enforces the same rules; this only hides what a role cannot use.
 // The Manager has no Account tab: they reach it from the avatar on Home (Wave 1).
 const visible: Record<Role, string[]> = {
-  'Inventory Manager': ['index', 'products/index', 'stock/index', 'jobs/index', 'reports/index'],
-  Administrator: ['index', 'reports/index', 'users/index', 'settings/index', 'account/index'],
-  Storekeeper: ['index', 'products/index', 'stock/index', 'jobs/index', 'account/index'],
+  'Inventory Manager': ['index', 'products', 'stock/index', 'jobs', 'reports/index'],
+  Administrator: ['index', 'reports/index', 'users', 'settings/index', 'account/index'],
+  Storekeeper: ['index', 'products', 'stock/index', 'jobs', 'account/index'],
 };
 
 export default function AppLayout() {

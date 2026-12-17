@@ -68,7 +68,8 @@ async function request<T>(method: string, path: string, body?: unknown, refresh 
     if (res.status === 401 && session) setSession(null);
     throw await toApiError(res);
   }
-  return res.status === 204 ? (undefined as T) : res.json();
+  if (res.status === 204) return undefined as T;
+  return (res.headers.get('content-type')?.includes('text/csv') ? res.text() : res.json()) as Promise<T>;
 }
 
 const query = (params?: object) => {
