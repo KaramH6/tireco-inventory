@@ -88,6 +88,7 @@ public class ProductConfiguration : IEntityTypeConfiguration<Product>
         // Two parallel stock-outs of the last unit: the second save fails (409) instead of going negative.
         b.Property(p => p.QuantityOnHand).IsConcurrencyToken();
         b.HasIndex(p => p.Code).IsUnique();
+        b.HasIndex(p => p.Name);
         b.HasOne(p => p.Category).WithMany().HasForeignKey(p => p.CategoryId).OnDelete(DeleteBehavior.Restrict);
         b.HasOne(p => p.Unit).WithMany().HasForeignKey(p => p.UnitId).OnDelete(DeleteBehavior.Restrict);
     }
@@ -109,6 +110,9 @@ public class StockMovementConfiguration : IEntityTypeConfiguration<StockMovement
         b.Property(m => m.Reason).HasMaxLength(200);
         b.Property(m => m.DeliveryNoteNo).HasMaxLength(50);
         b.Property(m => m.SupplierName).HasMaxLength(100);
+        b.HasIndex(m => m.MovementDate);
+        b.HasIndex(m => m.ProductId);
+        b.HasIndex(m => m.JobId);
         b.HasOne(m => m.Product).WithMany().HasForeignKey(m => m.ProductId).OnDelete(DeleteBehavior.Restrict);
         b.HasOne(m => m.User).WithMany().HasForeignKey(m => m.UserId).OnDelete(DeleteBehavior.Restrict);
         b.HasOne(m => m.Job).WithMany(j => j.Movements).HasForeignKey(m => m.JobId).OnDelete(DeleteBehavior.Restrict);

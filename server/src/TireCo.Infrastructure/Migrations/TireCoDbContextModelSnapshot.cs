@@ -146,6 +146,8 @@ namespace TireCo.Infrastructure.Migrations
                     b.HasIndex("Code")
                         .IsUnique();
 
+                    b.HasIndex("Name");
+
                     b.HasIndex("UnitId");
 
                     b.ToTable("Product", null, t =>
@@ -243,6 +245,8 @@ namespace TireCo.Infrastructure.Migrations
                     b.HasKey("MovementId");
 
                     b.HasIndex("JobId");
+
+                    b.HasIndex("MovementDate");
 
                     b.HasIndex("ProductId");
 
