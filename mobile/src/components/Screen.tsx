@@ -32,13 +32,11 @@ export function Screen({ title, scroll = true, back, action, children }: Props) 
   return (
     <SafeAreaView style={styles.safe} edges={['top', 'left', 'right']}>
       <View style={styles.page}>
-        {scroll ? (
-          <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-            <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled" keyboardDismissMode="interactive">
-              {content}
-            </ScrollView>
-          </KeyboardAvoidingView>)
-          : <View style={[styles.content, { flex: 1 }]}>{content}</View>}
+        <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+          {scroll
+            ? <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled" keyboardDismissMode="interactive">{content}</ScrollView>
+            : <View style={[styles.content, { flex: 1 }]}>{content}</View>}
+        </KeyboardAvoidingView>
       </View>
     </SafeAreaView>
   );

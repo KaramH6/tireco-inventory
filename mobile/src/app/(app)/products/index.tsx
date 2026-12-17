@@ -63,7 +63,7 @@ export default function Products() {
       {isManager && <TextButton label="Manage categories" onPress={() => router.push('/products/categories')} />}
       {!!error && <ErrorBanner message={error} />}
       <Card style={styles.list}>
-        <FlatList
+        <FlatList keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag"
           data={items} keyExtractor={(p) => String(p.productId)}
           renderItem={({ item }) => <ProductRow product={item} onPress={() => router.push(`/products/${item.productId}`)} />}
           onEndReachedThreshold={0.4} onEndReached={() => items.length < total && void fetchPage(Math.floor(items.length / PAGE_SIZE) + 1)}
