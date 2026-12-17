@@ -9,6 +9,8 @@ type Props = { title?: string; scroll?: boolean; back?: boolean; action?: ReactN
 
 // Common page frame: safe area, background, optional header (back button, title, action) and a
 // single column that stays phone-width in a desktop browser. scroll={false} is for screens that own a FlatList.
+// automaticallyAdjustKeyboardInsets (iOS) pads the scroll area by the keyboard height and scrolls the focused field into view,
+// so every form screen stays scrollable with the keyboard open; Android resizes the window itself.
 export function Screen({ title, scroll = true, back, action, children }: Props) {
   const router = useRouter();
   const content = (
@@ -30,7 +32,9 @@ export function Screen({ title, scroll = true, back, action, children }: Props) 
   return (
     <SafeAreaView style={styles.safe} edges={['top', 'left', 'right']}>
       <View style={styles.page}>
-        {scroll ? <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">{content}</ScrollView>
+        {scroll ? <ScrollView
+            contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled" keyboardDismissMode="interactive"
+            automaticallyAdjustKeyboardInsets>{content}</ScrollView>
           : <View style={[styles.content, { flex: 1 }]}>{content}</View>}
       </View>
     </SafeAreaView>
@@ -43,5 +47,5 @@ const styles = StyleSheet.create({
   content: { padding: spacing.lg, gap: spacing.lg },
   header: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
   title: { ...typography.title, color: colors.charcoal, flex: 1 },
-  back: { width: 32, height: 32, alignItems: 'center', justifyContent: 'center', borderRadius: radius.sm, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.surface },
+  back: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center', borderRadius: radius.sm, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.surface },
 });

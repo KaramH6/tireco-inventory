@@ -22,7 +22,7 @@ public record CreateProductRequest(
     int CategoryId,
     int UnitId,
     [Range(0, 99999999.99)] decimal UnitPrice,
-    [Range(0, int.MaxValue)] int OpeningQuantity,
+    [Range(0, 1_000_000)] int OpeningQuantity,
     [Range(0, int.MaxValue)] int? MinimumStockLevel,   // null = DefaultMinimumStockLevel setting
     [StringLength(500)] string? Description);
 

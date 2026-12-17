@@ -38,14 +38,14 @@ export default function Stock() {
 
   const save = async () => {
     if (!product) return;
-    if (tab === 'StockOut' && !(await confirmDialog('Confirm Stock Out', `Remove ${quantity} of ${product.name} from stock?`, 'Stock Out'))) return;
     const body = {
       StockIn: { productId: product.productId, quantity, movementDate: null, supplierName: supplier || null, deliveryNoteNo: note || null },
       StockOut: { productId: product.productId, quantity, reason },
       Adjustment: { productId: product.productId, countedQuantity: quantity, reason },
     }[tab];
     let result: MovementResult | undefined;
-    if (await run(async () => { result = await api.post<MovementResult>(endpoints[tab], body); }) && result) {
+    const confirm = tab === 'StockOut' ? () => confirmDialog('Confirm Stock Out', `Remove ${quantity} of ${product.name} from stock?`, 'Stock Out') : undefined;
+    if (await run(async () => { result = await api.post<MovementResult>(endpoints[tab], body); }, confirm) && result) {
       setProduct({ ...product, quantityOnHand: result.newQuantityOnHand });
       setSaved(`Saved. New quantity on hand: ${result.newQuantityOnHand}`);
       setQuantity(1); setReason(''); setSupplier(''); setNote('');

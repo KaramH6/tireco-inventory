@@ -29,11 +29,13 @@ export function useSubmit() {
   const [error, setError] = useState('');
   const [fields, setFields] = useState<Record<string, string[]>>({});
   const running = useRef(false); // state alone lets a fast double tap start two saves
-  const run = useCallback(async (action: () => Promise<unknown>) => {
+  // confirm runs inside the guard, so a double tap cannot open two dialogs; false from it cancels quietly.
+  const run = useCallback(async (action: () => Promise<unknown>, confirm?: () => Promise<boolean>) => {
     if (running.current) return false;
     running.current = true;
     setBusy(true); setError(''); setFields({});
     try {
+      if (confirm && !(await confirm())) return false;
       await action();
       return true;
     } catch (e) {

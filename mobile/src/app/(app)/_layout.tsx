@@ -28,7 +28,7 @@ const visible: Record<Role, string[]> = {
 export default function AppLayout() {
   const { role } = useAuth();
   return (
-    <Tabs screenOptions={{ headerShown: false, tabBarActiveTintColor: colors.primary, tabBarInactiveTintColor: colors.textMuted }}>
+    <Tabs screenOptions={{ headerShown: false, tabBarHideOnKeyboard: true, tabBarActiveTintColor: colors.primary, tabBarInactiveTintColor: colors.textMuted }}>
       {tabs.map(({ name, title, icon }) => (
         <Tabs.Screen
           key={name} name={name}
