@@ -58,4 +58,26 @@ public class UsersAndSettingsTests(ApiFactory factory) : IClassFixture<ApiFactor
         var unit = await admin.PostJson("/api/units", new UnitRequest("Crate", "crt")).Read<UnitDto>();
         Assert.Equal(HttpStatusCode.NoContent, (await admin.DeleteAsync($"/api/units/{unit.UnitId}")).StatusCode);
     }
+
+    [Fact]
+    public async Task Admin_cannot_change_own_role_but_can_change_another_users()
+    {
+        var admin = await factory.ClientAsync(ApiFactory.Admin);
+        var me = await admin.GetJson<CurrentUser>("/api/auth/me");
+        Assert.Equal(HttpStatusCode.BadRequest, (await admin.PutJson($"/api/users/{me.UserId}", new UpdateUserRequest("Me", 3))).StatusCode);
+
+        var other = await admin.PostJson("/api/users", new CreateUserRequest("Other", "o" + Guid.NewGuid().ToString("N")[..10], 3, "Long-Enough-1")).Read<UserDto>();
+        Assert.Equal(2, (await admin.PutJson($"/api/users/{other.UserId}", new UpdateUserRequest("Other", 2)).Read<UserDto>()).RoleId);
+    }
+
+    [Fact]
+    public async Task Deactivated_user_loses_access_with_the_token_they_already_hold()
+    {
+        var admin = await factory.ClientAsync(ApiFactory.Admin);
+        var storekeeper = await factory.ClientAsync(ApiFactory.Storekeeper);
+        var me = await storekeeper.GetJson<CurrentUser>("/api/auth/me");
+
+        await admin.PostAsync($"/api/users/{me.UserId}/deactivate", null);
+        Assert.Equal(HttpStatusCode.Unauthorized, (await storekeeper.GetAsync("/api/auth/me")).StatusCode);
+    }
 }

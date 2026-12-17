@@ -1,6 +1,5 @@
-import { useEffect, useState } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
-import { useLocalSearchParams } from 'expo-router';
+import { useState } from 'react';
+import { StyleSheet, Text } from 'react-native';
 import { api } from '@/api/client';
 import { useSubmit } from '@/api/hooks';
 import { useAuth } from '@/auth/AuthContext';
@@ -23,8 +22,7 @@ const endpoints: Record<MovementType, string> = {
 };
 
 export default function Stock() {
-  const { user, role } = useAuth();
-  const { tab: tabParam } = useLocalSearchParams<{ tab?: MovementType }>();
+  const { role } = useAuth();
   const [tab, setTab] = useState<MovementType>('StockIn');
   const [product, setProduct] = useState<ProductListItem | null>(null);
   const [quantity, setQuantity] = useState(1);
@@ -33,9 +31,6 @@ export default function Stock() {
   const [reason, setReason] = useState('');
   const [saved, setSaved] = useState('');
   const { busy, error, fields, run } = useSubmit();
-
-  // Quick actions on Home deep-link to a tab.
-  useEffect(() => { if (tabParam) setTab(tabParam); }, [tabParam]);
 
   // Preview of the quantity after saving; the server stays the authority.
   const onHand = product?.quantityOnHand ?? 0;
@@ -78,11 +73,6 @@ export default function Stock() {
       ) : (
         <FormField label="Reason" value={reason} onChangeText={setReason} error={fields.reason?.[0]} />
       )}
-      <View style={styles.row}>
-        <View style={{ flex: 1 }}><FormField label="Date" value={new Date().toLocaleDateString('en-GB')} editable={false} /></View>
-        <View style={{ flex: 1 }}><FormField label="Recorded by" value={user?.fullName ?? ''} editable={false} /></View>
-      </View>
-
       {product && <Text style={styles.banner}>New quantity on hand after saving: <Text style={{ fontWeight: '700' }}>{Number.isFinite(after) ? after : '-'}</Text></Text>}
       <PrimaryButton label="Save Movement" disabled={busy || !product} onPress={save} />
     </Screen>
@@ -91,7 +81,6 @@ export default function Stock() {
 
 const styles = StyleSheet.create({
   label: { ...typography.label, color: colors.text },
-  row: { flexDirection: 'row', gap: spacing.md },
   banner: { ...typography.body, color: colors.charcoal, backgroundColor: colors.selection, padding: spacing.md, borderRadius: radius.sm, overflow: 'hidden' },
   saved: { ...typography.body, color: colors.success, backgroundColor: colors.successBg, padding: spacing.md, borderRadius: radius.sm, overflow: 'hidden' },
   error: { ...typography.label, color: colors.danger },

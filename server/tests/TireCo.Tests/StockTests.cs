@@ -106,4 +106,15 @@ public class StockTests(ApiFactory factory) : IClassFixture<ApiFactory>
         Assert.Contains(await manager.GetJson<ProductListItem[]>("/api/products/low-stock"), p => p.ProductId == product.ProductId);
         Assert.Equal(before.LowStockCount + 1, (await manager.GetJson<DashboardDto>("/api/dashboard")).LowStockCount);
     }
+
+    [Fact]
+    public async Task Huge_stock_in_is_refused_instead_of_wrapping_the_quantity()
+    {
+        var manager = await Manager();
+        var product = await manager.NewProduct(quantity: 5);
+        var response = await manager.PostJson("/api/stock-movements/stock-in",
+            new StockInRequest(product.ProductId, int.MaxValue, null, null, null));
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        Assert.Equal(5, (await manager.GetJson<ProductDetail>($"/api/products/{product.ProductId}")).QuantityOnHand);
+    }
 }

@@ -33,10 +33,13 @@ public class UserService(IDataAccess db, IPasswordHasher<User> hasher) : IUserSe
         return await GetAsync(user.UserId, ct);
     }
 
-    public async Task<UserDto> UpdateAsync(int id, UpdateUserRequest request, CancellationToken ct)
+    public async Task<UserDto> UpdateAsync(int id, UpdateUserRequest request, int actingUserId, CancellationToken ct)
     {
         var user = await FindAsync(id, ct);
         await EnsureRoleAsync(request.RoleId, ct);
+        // Otherwise the last administrator could demote themselves and lock everyone out of user management.
+        if (id == actingUserId && request.RoleId != user.RoleId)
+            throw new BusinessRuleException("You cannot change your own role.", "RoleId");
         user.FullName = request.FullName;
         user.RoleId = request.RoleId;
         await db.SaveChangesAsync(ct);

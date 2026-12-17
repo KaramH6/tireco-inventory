@@ -68,10 +68,12 @@ public class Product
     // The movement's Quantity is signed, so one rule covers in, out and adjustments.
     public void ApplyMovement(StockMovement movement)
     {
-        var result = QuantityOnHand + movement.Quantity;
+        var result = (long)QuantityOnHand + movement.Quantity;   // long so a huge stock-in cannot wrap around
         if (result < 0)
             throw new BusinessRuleException($"Only {QuantityOnHand} in stock.", "quantity");
-        QuantityOnHand = result;
+        if (result > int.MaxValue)
+            throw new BusinessRuleException("Quantity on hand would be too large.", "quantity");
+        QuantityOnHand = (int)result;
     }
 }
 

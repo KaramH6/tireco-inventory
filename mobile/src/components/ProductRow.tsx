@@ -20,7 +20,6 @@ export function ProductRow({ product: p, onPress, compact }: Props) {
       </View>
       <View style={styles.right}>
         {!compact && <Text style={styles.qty}>{p.quantityOnHand}</Text>}
-        {!compact && <Text style={styles.meta}>on hand</Text>}
         <StatusBadge label={badge.label} tone={badge.tone} />
       </View>
     </Pressable>
@@ -32,7 +31,7 @@ const styles = StyleSheet.create({
   left: { flex: 1, gap: 2 },
   right: { alignItems: 'flex-end', gap: 2 },
   code: { ...typography.caption, color: colors.textMuted },
-  name: { ...typography.heading, fontSize: 13, color: colors.text },
+  name: { ...typography.heading, fontSize: 15, color: colors.text },
   meta: { ...typography.caption, color: colors.textMuted },
   qty: { ...typography.title, color: colors.primary },
 });

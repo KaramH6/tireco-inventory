@@ -1,6 +1,5 @@
 import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
-import { useRouter, type Href } from 'expo-router';
+import { useRouter } from 'expo-router';
 import { useLoad } from '@/api/hooks';
 import { useAuth } from '@/auth/AuthContext';
 import { TextButton } from '@/components/Buttons';
@@ -9,22 +8,9 @@ import { ErrorBanner } from '@/components/ErrorBanner';
 import { ProductRow } from '@/components/ProductRow';
 import { Screen } from '@/components/Screen';
 import { StatusBadge } from '@/components/StatusBadge';
-import { initials } from '@/lib/format';
+import { initials, money } from '@/lib/format';
 import { colors, radius, spacing, typography } from '@/theme';
-import type { DashboardDto, Role } from '@/types/api';
-
-type Action = { label: string; icon: keyof typeof Ionicons.glyphMap; href: Href };
-const actions: Action[] = [
-  { label: 'Stock In', icon: 'arrow-up-outline', href: { pathname: '/stock', params: { tab: 'StockIn' } } },
-  { label: 'Stock Out', icon: 'arrow-down-outline', href: { pathname: '/stock', params: { tab: 'StockOut' } } },
-  { label: 'Open Job', icon: 'car-outline', href: '/jobs/new' },
-  { label: 'Reports', icon: 'bar-chart-outline', href: '/reports' },
-];
-// Quick actions per role. Administrator sees counts only.
-const roleActions: Partial<Record<Role, string[]>> = {
-  'Inventory Manager': ['Stock In', 'Stock Out', 'Open Job', 'Reports'],
-  Storekeeper: ['Stock In', 'Stock Out', 'Open Job'],
-};
+import type { DashboardDto, JobListItem } from '@/types/api';
 
 const greeting = () => {
   const hour = new Date().getHours();
@@ -35,7 +21,9 @@ export default function Home() {
   const { user, role } = useAuth();
   const router = useRouter();
   const { data, error } = useLoad<DashboardDto>('/api/dashboard');
-  const allowed = role && roleActions[role];
+  // The Administrator has no products or jobs, only the counts.
+  const showsWork = role === 'Inventory Manager' || role === 'Storekeeper';
+  const { data: jobs } = useLoad<JobListItem[]>(showsWork ? '/api/jobs' : null, { status: 'Open' });
   const stats = data && ([
     [data.totalProducts, 'Total Products'], [data.lowStockCount, 'Low Stock'],
     [data.outOfStockCount, 'Out of Stock'], [data.openJobs, 'Open Jobs'],
@@ -63,7 +51,7 @@ export default function Home() {
         ))}
       </View>
 
-      {allowed && data && (
+      {showsWork && data && (
         <>
           <View style={styles.sectionHead}>
             <Text accessibilityRole="header" style={styles.section}>Low-Stock Alerts</Text>
@@ -76,15 +64,21 @@ export default function Home() {
             {!data.lowStockItems.length && <Text style={styles.empty}>Nothing is running low.</Text>}
           </Card>
 
-          <Text accessibilityRole="header" style={styles.section}>Quick Actions</Text>
-          <View style={styles.actions}>
-            {actions.filter((a) => allowed.includes(a.label)).map((a) => (
-              <Pressable key={a.label} accessibilityRole="button" accessibilityLabel={a.label} onPress={() => router.push(a.href)} style={styles.action}>
-                <View style={styles.actionIcon}><Ionicons name={a.icon} size={18} color={colors.primary} /></View>
-                <Text style={styles.actionLabel}>{a.label}</Text>
+          <View style={styles.sectionHead}>
+            <Text accessibilityRole="header" style={styles.section}>Open Jobs</Text>
+            <TextButton label="View all" onPress={() => router.push('/jobs')} />
+          </View>
+          <Card style={{ padding: 0 }}>
+            {jobs?.slice(0, 3).map((j) => (
+              <Pressable
+                key={j.jobId} accessibilityRole="button" accessibilityLabel={`${j.jobNumber}, ${j.plateNumber}, parts ${money(j.totalPartsCost)}`}
+                onPress={() => router.push(`/jobs/${j.jobId}`)} style={styles.job}>
+                <Text style={styles.plate}>{j.plateNumber} · {j.make} {j.model}</Text>
+                <Text style={styles.cost}>{money(j.totalPartsCost)}</Text>
               </Pressable>
             ))}
-          </View>
+            {jobs && !jobs.length && <Text style={styles.empty}>No open jobs.</Text>}
+          </Card>
         </>
       )}
     </Screen>
@@ -103,8 +97,7 @@ const styles = StyleSheet.create({
   sectionHead: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   section: { ...typography.heading, color: colors.charcoal },
   empty: { ...typography.body, color: colors.textMuted, padding: spacing.md },
-  actions: { flexDirection: 'row', gap: spacing.sm },
-  action: { flex: 1, alignItems: 'center', gap: spacing.xs, padding: spacing.md, backgroundColor: colors.surface, borderColor: colors.border, borderWidth: 1, borderRadius: radius.md },
-  actionIcon: { width: 32, height: 32, borderRadius: radius.sm, backgroundColor: colors.selection, alignItems: 'center', justifyContent: 'center' },
-  actionLabel: { ...typography.caption, color: colors.text },
+  job: { flexDirection: 'row', justifyContent: 'space-between', gap: spacing.md, padding: spacing.md, borderBottomWidth: 1, borderBottomColor: colors.surfaceMuted },
+  plate: { ...typography.body, color: colors.text, flex: 1 },
+  cost: { ...typography.heading, color: colors.primary },
 });

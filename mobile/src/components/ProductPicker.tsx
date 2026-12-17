@@ -32,8 +32,11 @@ export function ProductPicker({ selected, onSelect }: Props) {
       <Card style={{ padding: 0 }}>
         {data?.items.map((p) => (
           <Pressable key={p.productId} accessibilityRole="button" accessibilityLabel={`Select ${p.name}`} onPress={() => onSelect(p)} style={styles.option}>
-            <Text style={styles.code}>{p.code}</Text>
-            <Text style={styles.name}>{p.name}</Text>
+            <View style={{ flex: 1 }}>
+              <Text style={styles.code}>{p.code}</Text>
+              <Text style={styles.name}>{p.name}</Text>
+            </View>
+            <Text accessibilityLabel={`${p.quantityOnHand} on hand`} style={styles.qty}>{p.quantityOnHand}</Text>
           </Pressable>
         ))}
         {data && !data.items.length && <Text style={[styles.meta, { padding: spacing.md }]}>No products found.</Text>}
@@ -43,9 +46,10 @@ export function ProductPicker({ selected, onSelect }: Props) {
 }
 
 const styles = StyleSheet.create({
-  option: { padding: spacing.md, borderBottomWidth: 1, borderBottomColor: colors.surfaceMuted, gap: 2 },
+  option: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, padding: spacing.md, borderBottomWidth: 1, borderBottomColor: colors.surfaceMuted },
+  qty: { ...typography.heading, color: colors.primary },
   code: { ...typography.caption, color: colors.primary, fontWeight: '600' },
-  name: { ...typography.heading, fontSize: 13, color: colors.text },
+  name: { ...typography.heading, fontSize: 15, color: colors.text },
   meta: { ...typography.caption, color: colors.textMuted },
   link: { ...typography.label, color: colors.primary, marginTop: spacing.xs },
 });
