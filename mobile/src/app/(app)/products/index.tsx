@@ -1,5 +1,5 @@
 import { useCallback, useRef, useState } from 'react';
-import { FlatList, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text } from 'react-native';
 import { useFocusEffect, useRouter } from 'expo-router';
 import { api } from '@/api/client';
 import { useDebounced, useLoad } from '@/api/hooks';
@@ -52,7 +52,7 @@ export default function Products() {
 
   return (
     <Screen
-      title="Products" scroll={false}
+      title="Products"
       action={isManager ? <DarkButton label="+ Add Product" onPress={() => router.push('/products/form')} /> : undefined}>
       <SearchBar value={search} onChangeText={setSearch} placeholder="Search by code or name" />
       <Chips options={statuses} value={status} onChange={setStatus} />
@@ -62,19 +62,16 @@ export default function Products() {
       />
       {isManager && <TextButton label="Manage categories" onPress={() => router.push('/products/categories')} />}
       {!!error && <ErrorBanner message={error} />}
-      <Card style={styles.list}>
-        <FlatList
-          data={items} keyExtractor={(p) => String(p.productId)}
-          renderItem={({ item }) => <ProductRow product={item} onPress={() => router.push(`/products/${item.productId}`)} />}
-          onEndReachedThreshold={0.4} onEndReached={() => items.length < total && void fetchPage(Math.floor(items.length / PAGE_SIZE) + 1)}
-          ListEmptyComponent={<Text style={styles.empty}>No products match.</Text>}
-        />
+      {/* One scrolling page (not a fixed header over a FlatList), so results stay reachable when the keyboard is open. */}
+      <Card style={{ padding: 0 }}>
+        {items.map((p) => <ProductRow key={p.productId} product={p} onPress={() => router.push(`/products/${p.productId}`)} />)}
+        {!items.length && <Text style={styles.empty}>No products match.</Text>}
       </Card>
+      {items.length < total && <TextButton label={`Load more (${items.length} of ${total})`} onPress={() => void fetchPage(Math.floor(items.length / PAGE_SIZE) + 1)} />}
     </Screen>
   );
 }
 
 const styles = StyleSheet.create({
-  list: { flex: 1, padding: 0 },
   empty: { ...typography.body, color: colors.textMuted, padding: spacing.md },
 });
