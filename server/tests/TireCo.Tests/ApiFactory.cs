@@ -46,6 +46,10 @@ public class ApiFactory : WebApplicationFactory<Program>
 
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
+        // The generated test manifest breaks when the repo path contains an apostrophe, so find the API folder ourselves.
+        var dir = new DirectoryInfo(AppContext.BaseDirectory);
+        while (!Directory.Exists(Path.Combine(dir.FullName, "src", "TireCo.Api"))) dir = dir.Parent!;
+        builder.UseContentRoot(Path.Combine(dir.FullName, "src", "TireCo.Api"));
         builder.UseEnvironment("Testing");
         builder.UseSetting("ConnectionStrings:TireCo", connection);
         builder.UseSetting("Jwt:Key", "test-only-signing-key-test-only-signing-key");
