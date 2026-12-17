@@ -18,6 +18,8 @@ export function useLoad<T>(path: string | null, params?: object) {
     // eslint-disable-next-line react-hooks/exhaustive-deps -- key stands for path and params
   }, [key]);
   useFocusEffect(load);
+  // Right after login the focus event can be missed, which left Home blank until a tab switch.
+  useEffect(() => { if (!latest.current) load(); }, [load]);
   return { ...state, reload: load, setData: (data: T) => setState({ data, loading: false }) };
 }
 
@@ -26,7 +28,10 @@ export function useSubmit() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [fields, setFields] = useState<Record<string, string[]>>({});
+  const running = useRef(false); // state alone lets a fast double tap start two saves
   const run = useCallback(async (action: () => Promise<unknown>) => {
+    if (running.current) return false;
+    running.current = true;
     setBusy(true); setError(''); setFields({});
     try {
       await action();
@@ -37,6 +42,7 @@ export function useSubmit() {
       setError(Object.keys(apiError).length ? '' : message(e)); // field errors already say what is wrong
       return false;
     } finally {
+      running.current = false;
       setBusy(false);
     }
   }, []);

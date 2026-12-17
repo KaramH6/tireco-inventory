@@ -60,6 +60,6 @@ const styles = StyleSheet.create({
   main: { flex: 1, flexDirection: 'row', gap: spacing.md },
   avatar: { width: 36, height: 36, borderRadius: radius.pill, backgroundColor: colors.charcoal, alignItems: 'center', justifyContent: 'center' },
   avatarText: { ...typography.label, color: colors.primaryText },
-  name: { ...typography.heading, fontSize: 13, color: colors.text },
+  name: { ...typography.heading, fontSize: 15, color: colors.text },
   meta: { ...typography.caption, color: colors.textMuted },
 });
