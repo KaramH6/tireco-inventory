@@ -1,28 +1,47 @@
 import type { ReactNode } from 'react';
-import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
+import { useRouter } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { colors, spacing, typography } from '@/theme';
+import { colors, radius, spacing, typography } from '@/theme';
 
-type Props = { title?: string; scroll?: boolean; children?: ReactNode };
+type Props = { title?: string; scroll?: boolean; back?: boolean; action?: ReactNode; children?: ReactNode };
 
-// Common page frame: safe area, background and optional heading.
-export function Screen({ title, scroll = true, children }: Props) {
+// Common page frame: safe area, background, optional header (back button, title, action) and a
+// single column that stays phone-width in a desktop browser. scroll={false} is for screens that own a FlatList.
+export function Screen({ title, scroll = true, back, action, children }: Props) {
+  const router = useRouter();
   const content = (
     <>
-      {title && <Text accessibilityRole="header" style={styles.title}>{title}</Text>}
+      {title && (
+        <View style={styles.header}>
+          {back && (
+            <Pressable accessibilityRole="button" accessibilityLabel="Go back" onPress={() => router.back()} style={styles.back}>
+              <Ionicons name="chevron-back" size={18} color={colors.charcoal} />
+            </Pressable>
+          )}
+          <Text accessibilityRole="header" style={styles.title} numberOfLines={1}>{title}</Text>
+          {action}
+        </View>
+      )}
       {children}
     </>
   );
   return (
     <SafeAreaView style={styles.safe} edges={['top', 'left', 'right']}>
-      {scroll ? <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">{content}</ScrollView>
-        : <View style={styles.content}>{content}</View>}
+      <View style={styles.page}>
+        {scroll ? <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">{content}</ScrollView>
+          : <View style={[styles.content, { flex: 1 }]}>{content}</View>}
+      </View>
     </SafeAreaView>
   );
 }
 
 const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: colors.background },
+  page: { flex: 1, width: '100%', maxWidth: 520, alignSelf: 'center' },
   content: { padding: spacing.lg, gap: spacing.lg },
-  title: { ...typography.title, color: colors.text },
+  header: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
+  title: { ...typography.title, color: colors.charcoal, flex: 1 },
+  back: { width: 32, height: 32, alignItems: 'center', justifyContent: 'center', borderRadius: radius.sm, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.surface },
 });
