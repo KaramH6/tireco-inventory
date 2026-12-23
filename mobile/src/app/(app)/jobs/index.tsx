@@ -9,7 +9,8 @@ import { ErrorBanner } from '@/components/ErrorBanner';
 import { Screen } from '@/components/Screen';
 import { SearchBar } from '@/components/SearchBar';
 import { StatusBadge } from '@/components/StatusBadge';
-import { date, money } from '@/lib/format';
+import { date } from '@/lib/format';
+import { useMoney } from '@/settings/SettingsContext';
 import { colors, spacing, typography } from '@/theme';
 import type { JobListItem, JobStatus } from '@/types/api';
 
@@ -19,6 +20,7 @@ const filters: { label: string; value: JobStatus | undefined }[] = [
 
 export default function Jobs() {
   const router = useRouter();
+  const money = useMoney();
   const [search, setSearch] = useState('');
   const [status, setStatus] = useState<JobStatus | undefined>('Open');
   const { data, error } = useLoad<JobListItem[]>('/api/jobs', { status, search: useDebounced(search) });

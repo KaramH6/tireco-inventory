@@ -21,10 +21,10 @@ export default function NewJob() {
   );
   return (
     <Screen title="Open New Job" back>
-      {!!error && <ErrorBanner message={error} />}
       {field('plateNumber', 'Plate number')}
       {field('make', 'Make')}
       {field('model', 'Model')}
+      {!!error && <ErrorBanner message={error} />}
       <PrimaryButton label="Open job" disabled={busy} onPress={save} />
     </Screen>
   );

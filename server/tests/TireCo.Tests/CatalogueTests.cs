@@ -97,4 +97,17 @@ public class CatalogueTests(ApiFactory factory) : IClassFixture<ApiFactory>
             Assert.Equal(product.ProductId, Assert.Single(page.Items).ProductId);
         }
     }
+
+    [Fact]
+    public async Task Inactive_product_is_listed_but_not_under_a_stock_status_or_for_picking()
+    {
+        var manager = await factory.ClientAsync(ApiFactory.Manager);
+        var product = await manager.NewProduct(quantity: 1, minimum: 5);
+        await manager.PostAsync($"/api/products/{product.ProductId}/deactivate", null).Read<ProductDetail>();
+
+        async Task<int> Count(string filter) =>
+            (await manager.GetJson<PagedResult<ProductListItem>>($"/api/products?search={product.Code}{filter}")).TotalCount;
+        Assert.Equal((1, 0, 0), (await Count(""), await Count("&status=LowStock"), await Count("&isActive=true")));
+        Assert.Equal(HttpStatusCode.BadRequest, (await manager.StockOut(product.ProductId, 1)).StatusCode);   // and it cannot move
+    }
 }

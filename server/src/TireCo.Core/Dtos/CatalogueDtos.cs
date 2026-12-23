@@ -7,7 +7,7 @@ public record CategoryDto(int CategoryId, string Name);
 public record CategoryRequest([Required, StringLength(100)] string Name);
 
 // Query string of GET /api/products (search and filters arrive in Sprint 5).
-public record ProductQuery(string? Search, int? CategoryId, StockStatus? Status, [Range(1, int.MaxValue)] int Page = 1, [Range(1, 100)] int PageSize = 20);
+public record ProductQuery(string? Search, int? CategoryId, StockStatus? Status, bool? IsActive, [Range(1, 1_000_000)] int Page = 1, [Range(1, 100)] int PageSize = 20);
 
 public record ProductListItem(int ProductId, string Code, string Name, string CategoryName, string UnitAbbreviation,
     decimal UnitPrice, int QuantityOnHand, int MinimumStockLevel, StockStatus Status, bool IsActive);
@@ -23,7 +23,7 @@ public record CreateProductRequest(
     int UnitId,
     [Range(0, 99999999.99)] decimal UnitPrice,
     [Range(0, 1_000_000)] int OpeningQuantity,
-    [Range(0, int.MaxValue)] int? MinimumStockLevel,   // null = DefaultMinimumStockLevel setting
+    [Range(0, 1_000_000)] int? MinimumStockLevel,   // null = DefaultMinimumStockLevel setting
     [StringLength(500)] string? Description);
 
 // Quantity is not accepted here: it changes only through stock movements.
@@ -33,5 +33,5 @@ public record UpdateProductRequest(
     int CategoryId,
     int UnitId,
     [Range(0, 99999999.99)] decimal UnitPrice,
-    [Range(0, int.MaxValue)] int MinimumStockLevel,
+    [Range(0, 1_000_000)] int MinimumStockLevel,
     [StringLength(500)] string? Description);

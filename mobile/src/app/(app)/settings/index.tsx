@@ -7,7 +7,7 @@ import { PrimaryButton } from '@/components/Buttons';
 import { ErrorBanner } from '@/components/ErrorBanner';
 import { FormField } from '@/components/FormField';
 import { Screen } from '@/components/Screen';
-import { num } from '@/lib/format';
+import { useSettings } from '@/settings/SettingsContext';
 import { spacing } from '@/theme';
 import type { SettingsDto, UnitDto } from '@/types/api';
 
@@ -40,19 +40,21 @@ function SettingsForm({ initial }: { initial: SettingsDto }) {
   const [form, setForm] = useState<Record<string, string>>(Object.fromEntries(Object.entries(initial).map(([k, v]) => [k, String(v)])));
   const [saved, setSaved] = useState(false);
   const { busy, error, fields, run } = useSubmit();
+  const { reload } = useSettings();
   const save = async () => {
-    const body = Object.fromEntries(settingFields.map((f) => [f.key, f.numeric ? num(form[f.key]) : form[f.key]]));
-    setSaved(await run(() => api.put('/api/settings', body)));
+    const ok = await run(() => api.put('/api/settings', form));
+    setSaved(ok);
+    if (ok) reload(); // the new currency and garage name reach the other screens
   };
   return (
     <View style={{ gap: spacing.md }}>
-      {!!error && <ErrorBanner message={error} />}
       {settingFields.map((f) => (
         <FormField
           key={f.key} label={f.label} value={form[f.key]} error={fields[f.key]?.[0]} keyboardType={f.numeric ? 'number-pad' : 'default'}
           onChangeText={(v) => { setSaved(false); setForm({ ...form, [f.key]: v }); }}
         />
       ))}
+      {!!error && <ErrorBanner message={error} />}
       <PrimaryButton label={saved ? 'Saved' : 'Save settings'} disabled={busy} onPress={save} />
     </View>
   );

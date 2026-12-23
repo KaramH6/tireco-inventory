@@ -6,7 +6,8 @@ using TireCo.Core.Interfaces;
 
 namespace TireCo.Api.Controllers;
 
-[ApiController, Route("api/categories"), Authorize(Roles = Roles.ManagerOrStorekeeper)]
+// Readable by anyone signed in (the Administrator filters reports by category), writable by the Manager.
+[ApiController, Route("api/categories"), Authorize]
 public class CategoriesController(ICatalogueService catalogue) : ControllerBase
 {
     [HttpGet]

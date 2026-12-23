@@ -8,7 +8,7 @@ type Props = { product: ProductListItem; onPress?: () => void; compact?: boolean
 
 // One product in a list. compact (Home alerts) shows "On hand / Min" text instead of the big quantity.
 export function ProductRow({ product: p, onPress, compact }: Props) {
-  const badge = stockBadge[p.status];
+  const badge = p.isActive ? stockBadge[p.status] : { label: 'Inactive', tone: 'neutral' as const };
   return (
     <Pressable
       accessibilityRole="button" accessibilityLabel={`${p.name}, ${p.quantityOnHand} on hand, ${badge.label}`}

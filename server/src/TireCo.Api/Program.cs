@@ -29,15 +29,16 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme).AddJw
         ValidIssuer = jwt.Issuer, ValidAudience = jwt.Audience, IssuerSigningKey = jwt.SigningKey,
         RoleClaimType = "role", NameClaimType = "name", ClockSkew = TimeSpan.Zero,
     };
-    // A deactivated user's token must stop working at once, not when it expires.
+    // A deactivated user or a changed role must take effect at once, not when the token expires.
     o.Events = new()
     {
         OnTokenValidated = async ctx =>
         {
             var db = ctx.HttpContext.RequestServices.GetRequiredService<TireCoDbContext>();
             var id = ctx.Principal!.GetUserId();
-            if (!await db.Users.AnyAsync(u => u.UserId == id && u.IsActive, ctx.HttpContext.RequestAborted))
-                ctx.Fail("User is inactive.");
+            var role = ctx.Principal!.FindFirst("role")!.Value;
+            if (!await db.Users.AnyAsync(u => u.UserId == id && u.IsActive && u.Role.RoleName == role, ctx.HttpContext.RequestAborted))
+                ctx.Fail("User is inactive or has a new role.");
         },
     };
 });

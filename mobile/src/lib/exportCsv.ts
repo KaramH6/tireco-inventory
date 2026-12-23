@@ -3,7 +3,9 @@ import { File, Paths } from 'expo-file-system';
 import * as Sharing from 'expo-sharing';
 
 // Web downloads the file; the phone writes it to the cache and opens the share sheet.
-export async function exportCsv(filename: string, csv: string) {
+export async function exportCsv(filename: string, text: string) {
+  // Reading the response drops the UTF-8 mark the API sends; without it Excel garbles Arabic names.
+  const csv = '\uFEFF' + text.replace(/^\uFEFF/, '');
   if (Platform.OS === 'web') {
     const link = document.createElement('a');
     link.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' }));

@@ -29,7 +29,7 @@ List endpoints marked "paged" return `PagedResult<T>` (`items, page, pageSize, t
 | Sprint 1 | `POST /api/units` | A | `UnitRequest` | `UnitDto` |
 | Sprint 1 | `PUT /api/units/{id}` | A | `UnitRequest` | `UnitDto` |
 | Sprint 1 | `DELETE /api/units/{id}` | A | | 204 (409 if a product uses it) |
-| Sprint 2 | `GET /api/categories` | M, S | | `CategoryDto[]` |
+| Sprint 2 | `GET /api/categories` | any | | `CategoryDto[]` |
 | Sprint 2 | `POST /api/categories` | M | `CategoryRequest` | `CategoryDto` |
 | Sprint 2 | `PUT /api/categories/{id}` | M | `CategoryRequest` | `CategoryDto` |
 | Sprint 2 | `DELETE /api/categories/{id}` | M | | 204 (409 if products exist) |
@@ -50,11 +50,11 @@ List endpoints marked "paged" return `PagedResult<T>` (`items, page, pageSize, t
 | Sprint 4 | `GET /api/jobs/{id}` | M, S | | `JobDetail` |
 | Sprint 4 | `POST /api/jobs/{id}/parts` | M, S | `IssuePartRequest` | `JobDetail` (open jobs only) |
 | Sprint 4 | `POST /api/jobs/{id}/close` | M, S | | `JobDetail` |
-| Sprint 5 | `GET /api/products?search=&categoryId=&status=&page=&pageSize=` | M, S | `ProductQuery` | paged `ProductListItem` |
+| Sprint 5 | `GET /api/products?search=&categoryId=&status=&isActive=&page=&pageSize=` | M, S | `ProductQuery` | paged `ProductListItem` |
 | Sprint 5 | `GET /api/reports/current-stock?categoryId=` | A, M | `ReportFilter` | `CurrentStockRow[]` |
 | Sprint 5 | `GET /api/reports/low-stock` | A, M | | `LowStockRow[]` |
-| Sprint 5 | `GET /api/reports/movement-history?from=&to=&productId=&type=&userId=` | A, M | `ReportFilter` | `MovementHistoryRow[]` |
+| Sprint 5 | `GET /api/reports/movement-history?from=&to=&product=&type=&user=` | A, M | `ReportFilter` | `MovementHistoryRow[]` |
 | Sprint 5 | `GET /api/reports/parts-used?plate=&from=&to=` | A, M | `ReportFilter` | `PartsUsedRow[]` |
 | Sprint 5 | `GET /api/reports/{type}/export?...` | M | `ReportFilter` | `text/csv` |
 
-Notes: `Quantity` on movements is signed (StockIn +, StockOut −, Adjustment ±). `AdjustmentRequest.CountedQuantity` is the counted total; the server stores the difference. `{type}` is a `ReportType`: `CurrentStock`, `LowStock`, `MovementHistory`, `PartsUsed`.
+Notes: `Quantity` on movements is signed (StockIn +, StockOut −, Adjustment ±). `AdjustmentRequest.CountedQuantity` is the counted total; the server stores the difference. `{type}` is a `ReportType`: `CurrentStock`, `LowStock`, `MovementHistory`, `PartsUsed`. The history filters `product` (name or code) and `user` (full name) match any part of the text. `from` and `to` are whole days in the server's local time, both included; times in the CSV are local too. A `status` filter returns active products only.

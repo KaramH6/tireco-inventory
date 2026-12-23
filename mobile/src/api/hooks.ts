@@ -23,7 +23,8 @@ export function useLoad<T>(path: string | null, params?: object) {
   return { ...state, reload: load, setData: (data: T) => setState({ data, loading: false }) };
 }
 
-// Runs a write; ApiError field errors land under the fields, anything else in the banner.
+// Runs a write. ApiError field errors land under the fields; the banner always says that something failed,
+// so an error on a field that is scrolled out of sight is never silent.
 export function useSubmit() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
@@ -41,14 +42,15 @@ export function useSubmit() {
     } catch (e) {
       const apiError = e instanceof ApiError ? e.fieldErrors : {};
       setFields(apiError);
-      setError(Object.keys(apiError).length ? '' : message(e)); // field errors already say what is wrong
+      setError(Object.keys(apiError).length ? 'Check the fields marked in red.' : message(e));
       return false;
     } finally {
       running.current = false;
       setBusy(false);
     }
   }, []);
-  return { busy, error, fields, run };
+  const clear = useCallback(() => { setError(''); setFields({}); }, []);
+  return { busy, error, fields, run, clear };
 }
 
 export function useDebounced<T>(value: T, ms = 300) {

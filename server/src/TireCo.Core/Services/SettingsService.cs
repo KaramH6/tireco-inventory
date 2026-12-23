@@ -65,12 +65,13 @@ public class SettingsService(IDataAccess db) : ISettingsService
 
     private async Task SaveUnitAsync(Unit unit, UnitRequest request, CancellationToken ct)
     {
-        if (await db.Units.AnyAsync(u => u.UnitId != unit.UnitId && u.Name == request.Name, ct))
+        var (name, abbreviation) = (request.Name.Trim(), request.Abbreviation.Trim());
+        if (await db.Units.AnyAsync(u => u.UnitId != unit.UnitId && u.Name == name, ct))
             throw new BusinessRuleException("A unit with this name already exists.", nameof(request.Name));
-        if (await db.Units.AnyAsync(u => u.UnitId != unit.UnitId && u.Abbreviation == request.Abbreviation, ct))
+        if (await db.Units.AnyAsync(u => u.UnitId != unit.UnitId && u.Abbreviation == abbreviation, ct))
             throw new BusinessRuleException("A unit with this abbreviation already exists.", nameof(request.Abbreviation));
-        unit.Name = request.Name;
-        unit.Abbreviation = request.Abbreviation;
+        unit.Name = name;
+        unit.Abbreviation = abbreviation;
         if (unit.UnitId == 0) db.Units.Add(unit);
         await db.SaveChangesAsync(ct);
     }

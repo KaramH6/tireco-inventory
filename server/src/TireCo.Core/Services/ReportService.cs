@@ -42,12 +42,14 @@ public class ReportService(IDataAccess db) : IReportService
     public async Task<IReadOnlyList<MovementHistoryRow>> MovementHistoryAsync(ReportFilter f, CancellationToken ct)
     {
         var movements = db.StockMovements.AsNoTracking().InRange(f.From, f.To);
-        if (f.ProductId is { } productId) movements = movements.Where(m => m.ProductId == productId);
+        if (!string.IsNullOrWhiteSpace(f.Product))
+            movements = movements.Where(m => m.Product.Name.Contains(f.Product) || m.Product.Code.Contains(f.Product));
         if (f.Type is { } type) movements = movements.Where(m => m.MovementType == type);
-        if (f.UserId is { } userId) movements = movements.Where(m => m.UserId == userId);
+        if (!string.IsNullOrWhiteSpace(f.User)) movements = movements.Where(m => m.User.FullName.Contains(f.User));
         return await movements.OrderByDescending(m => m.MovementDate).ThenByDescending(m => m.MovementId)
             .Select(m => new MovementHistoryRow(m.MovementDate, m.Product.Code, m.Product.Name, m.MovementType, m.Quantity,
-                m.UnitPrice, m.User.FullName, m.Job == null ? null : m.Job.JobNumber, m.Reason)).ToListAsync(ct);
+                m.UnitPrice, m.User.FullName, m.Job == null ? null : m.Job.JobNumber, m.Reason,
+                m.SupplierName, m.DeliveryNoteNo)).ToListAsync(ct);
     }
 
     // PartCount is the total quantity issued; dates filter on when the part was issued.
@@ -82,7 +84,7 @@ public class ReportService(IDataAccess db) : IReportService
         var text = value switch
         {
             null => "",
-            DateTime d => d.ToString("yyyy-MM-dd HH:mm:ss", CultureInfo.InvariantCulture),
+            DateTime d => d.ToLocalTime().ToString("yyyy-MM-dd HH:mm:ss", CultureInfo.InvariantCulture),
             IFormattable f => f.ToString(null, CultureInfo.InvariantCulture),
             _ => value.ToString() ?? "",
         };

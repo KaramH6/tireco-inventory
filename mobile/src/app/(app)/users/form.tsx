@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { api } from '@/api/client';
+import { api, ApiError } from '@/api/client';
 import { useLoad, useSubmit } from '@/api/hooks';
 import { OutlineButton, PrimaryButton } from '@/components/Buttons';
 import { confirmDialog } from '@/components/ConfirmDialog';
@@ -34,16 +34,19 @@ function UserForm({ roles, user }: { roles: RoleDto[]; user?: UserDto }) {
   const [roleId, setRoleId] = useState(user?.roleId ?? roles[0]?.roleId);
 
   const save = async () => {
-    const ok = await run(() => user
-      ? api.put(`/api/users/${user.userId}`, { fullName, roleId })
-      : api.post('/api/users', { fullName, username, roleId, password }));
+    const ok = await run(async () => {
+      if (!user) return api.post('/api/users', { fullName, username, roleId, password });
+      // Never drop a typed password quietly, and never send one the admin did not ask to reset.
+      if (password) throw new ApiError(400, '', { password: ['Press Reset password to use it, or clear this box.'] });
+      return api.put(`/api/users/${user.userId}`, { fullName, roleId });
+    });
     if (ok) router.back();
   };
   const toggleActive = async () => {
     if (!user) return;
     const verb = user.isActive ? 'deactivate' : 'activate';
-    if (!(await confirmDialog(`${verb === 'deactivate' ? 'Deactivate' : 'Activate'} ${user.fullName}?`, 'The user can be changed back later.', 'Confirm'))) return;
-    if (await run(() => api.post(`/api/users/${user.userId}/${verb}`))) router.back();
+    const ask = () => confirmDialog(`${verb === 'deactivate' ? 'Deactivate' : 'Activate'} ${user.fullName}?`, 'The user can be changed back later.', 'Confirm');
+    if (await run(() => api.post(`/api/users/${user.userId}/${verb}`), ask)) router.back();
   };
   const resetPassword = async () => {
     if (user && await run(() => api.post(`/api/users/${user.userId}/reset-password`, { newPassword: password }))) {
@@ -54,14 +57,14 @@ function UserForm({ roles, user }: { roles: RoleDto[]; user?: UserDto }) {
 
   return (
     <View style={{ gap: spacing.md }}>
-      {!!error && <ErrorBanner message={error} />}
       <FormField label="Full name" value={fullName} onChangeText={setFullName} error={fields.fullName?.[0]} />
-      {!user && <FormField label="Username" value={username} onChangeText={setUsername} autoCapitalize="none" error={fields.username?.[0]} />}
+      {!user && <FormField label="Username" value={username} onChangeText={setUsername} autoCapitalize="none" autoCorrect={false} error={fields.username?.[0]} />}
       <Select label="Role" value={roleId} onChange={setRoleId} error={fields.roleId?.[0]} options={roles.map((r) => ({ label: r.roleName, value: r.roleId }))} />
       <FormField
-        label={user ? 'New password (to reset)' : 'First password'} secureTextEntry value={password} onChangeText={setPassword}
+        label={user ? 'New password (to reset)' : 'First password'} secureTextEntry autoComplete="new-password" value={password} onChangeText={setPassword}
         error={fields.password?.[0] ?? fields.newPassword?.[0]}
       />
+      {!!error && <ErrorBanner message={error} />}
       <PrimaryButton label={user ? 'Save changes' : 'Add user'} disabled={busy} onPress={save} />
       {user && (
         <>

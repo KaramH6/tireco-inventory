@@ -38,9 +38,10 @@ public class CatalogueService(IDataAccess db, IStockMovementService movements) :
 
     private async Task SaveCategoryAsync(Category category, CategoryRequest request, CancellationToken ct)
     {
-        if (await db.Categories.AnyAsync(c => c.CategoryId != category.CategoryId && c.Name == request.Name, ct))
+        var name = request.Name.Trim();
+        if (await db.Categories.AnyAsync(c => c.CategoryId != category.CategoryId && c.Name == name, ct))
             throw new BusinessRuleException("A category with this name already exists.", nameof(request.Name));
-        category.Name = request.Name;
+        category.Name = name;
         if (category.CategoryId == 0) db.Categories.Add(category);
         await db.SaveChangesAsync(ct);
     }
@@ -52,9 +53,11 @@ public class CatalogueService(IDataAccess db, IStockMovementService movements) :
         if (!string.IsNullOrWhiteSpace(q.Search))
             products = products.Where(p => p.Name.Contains(q.Search) || p.Code.Contains(q.Search));
         if (q.CategoryId is { } categoryId) products = products.Where(p => p.CategoryId == categoryId);
-        if (q.Status is { } status) products = products.WithStatus(status);
+        if (q.IsActive is { } isActive) products = products.Where(p => p.IsActive == isActive);
+        // Stock status only describes products in use, the same as the counts on Home.
+        if (q.Status is { } status) products = products.Where(p => p.IsActive).WithStatus(status);
 
-        var page = await products.Include(p => p.Category).Include(p => p.Unit).OrderBy(p => p.Name)
+        var page = await products.Include(p => p.Category).Include(p => p.Unit).OrderBy(p => p.Name).ThenBy(p => p.ProductId)
             .Skip((q.Page - 1) * q.PageSize).Take(q.PageSize).ToListAsync(ct);
         return new(page.Select(Queries.ToListItem).ToList(), q.Page, q.PageSize, await products.CountAsync(ct));
     }
@@ -76,10 +79,10 @@ public class CatalogueService(IDataAccess db, IStockMovementService movements) :
 
     public async Task<ProductDetail> CreateProductAsync(int userId, CreateProductRequest r, CancellationToken ct)
     {
-        await EnsureValidAsync(0, r.Code, r.CategoryId, r.UnitId, ct);
+        await EnsureValidAsync(0, r.Code.Trim(), r.CategoryId, r.UnitId, ct);
         var product = new Product
         {
-            Code = r.Code, Name = r.Name, CategoryId = r.CategoryId, UnitId = r.UnitId, UnitPrice = r.UnitPrice,
+            Code = r.Code.Trim(), Name = r.Name.Trim(), CategoryId = r.CategoryId, UnitId = r.UnitId, UnitPrice = r.UnitPrice,
             MinimumStockLevel = r.MinimumStockLevel ?? await db.GetIntSettingAsync(SettingKeys.DefaultMinimumStockLevel, ct),
             Description = r.Description,
         };
@@ -94,9 +97,9 @@ public class CatalogueService(IDataAccess db, IStockMovementService movements) :
     public async Task<ProductDetail> UpdateProductAsync(int id, UpdateProductRequest r, CancellationToken ct)
     {
         var product = await FindProductAsync(id, ct);
-        await EnsureValidAsync(id, r.Code, r.CategoryId, r.UnitId, ct);
-        product.Code = r.Code;
-        product.Name = r.Name;
+        await EnsureValidAsync(id, r.Code.Trim(), r.CategoryId, r.UnitId, ct);
+        product.Code = r.Code.Trim();
+        product.Name = r.Name.Trim();
         product.CategoryId = r.CategoryId;
         product.UnitId = r.UnitId;
         product.UnitPrice = r.UnitPrice;

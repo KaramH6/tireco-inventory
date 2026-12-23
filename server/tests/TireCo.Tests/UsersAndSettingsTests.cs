@@ -80,4 +80,52 @@ public class UsersAndSettingsTests(ApiFactory factory) : IClassFixture<ApiFactor
         await admin.PostAsync($"/api/users/{me.UserId}/deactivate", null);
         Assert.Equal(HttpStatusCode.Unauthorized, (await storekeeper.GetAsync("/api/auth/me")).StatusCode);
     }
+
+    [Fact]
+    public async Task Changed_role_ends_the_token_that_still_carries_the_old_role()
+    {
+        var admin = await factory.ClientAsync(ApiFactory.Admin);
+        var manager = await factory.ClientAsync(ApiFactory.Manager);
+        var me = await manager.GetJson<CurrentUser>("/api/auth/me");
+
+        await admin.PutJson($"/api/users/{me.UserId}", new UpdateUserRequest("Test User", ApiFactory.Storekeeper)).Read<UserDto>();
+        Assert.Equal(HttpStatusCode.Unauthorized, (await manager.GetAsync("/api/reports/low-stock")).StatusCode);
+    }
+
+    [Fact]
+    public async Task Username_is_saved_without_surrounding_spaces()
+    {
+        var admin = await factory.ClientAsync(ApiFactory.Admin);
+        var username = "s" + Guid.NewGuid().ToString("N")[..10];
+        var user = await admin.PostJson("/api/users", new CreateUserRequest("New", $" {username} ", 3, "Long-Enough-1")).Read<UserDto>();
+        Assert.Equal(username, user.Username);
+    }
+
+    [Fact]
+    public async Task Minimum_password_length_cannot_go_below_eight()
+    {
+        var admin = await factory.ClientAsync(ApiFactory.Admin);
+        var settings = await admin.GetJson<SettingsDto>("/api/settings");
+        Assert.Equal(HttpStatusCode.BadRequest, (await admin.PutJson("/api/settings", settings with { PasswordMinLength = 7 })).StatusCode);
+    }
+
+    [Fact]
+    public async Task Admin_unlocks_an_account_and_a_reset_password_replaces_the_old_one()
+    {
+        var admin = await factory.ClientAsync(ApiFactory.Admin);
+        var username = "l" + Guid.NewGuid().ToString("N")[..10];
+        var user = await admin.PostJson("/api/users", new CreateUserRequest("Lina", username, 3, "Long-Enough-1")).Read<UserDto>();
+        var anonymous = factory.CreateClient();
+        async Task<HttpStatusCode> Login(string password) =>
+            (await anonymous.PostJson("/api/auth/login", new LoginRequest(username, password))).StatusCode;
+
+        for (var i = 0; i < 5; i++) await Login("nope");   // LockoutLimit seed = 5
+        Assert.Equal(HttpStatusCode.Forbidden, await Login("Long-Enough-1"));
+        await admin.PostAsync($"/api/users/{user.UserId}/unlock", null).Read<UserDto>();
+        Assert.Equal(HttpStatusCode.OK, await Login("Long-Enough-1"));
+
+        await admin.PostJson($"/api/users/{user.UserId}/reset-password", new ResetPasswordRequest("Even-Longer-2"));
+        Assert.Equal(HttpStatusCode.Unauthorized, await Login("Long-Enough-1"));
+        Assert.Equal(HttpStatusCode.OK, await Login("Even-Longer-2"));
+    }
 }

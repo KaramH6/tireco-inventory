@@ -15,7 +15,7 @@ public record StockOutRequest(int ProductId, [Range(1, 1_000_000)] int Quantity,
 // The service saves CountedQuantity - QuantityOnHand as the movement quantity.
 public record AdjustmentRequest(int ProductId, [Range(0, 1_000_000)] int CountedQuantity, [Required, StringLength(200)] string Reason);
 
-public record MovementQuery(int ProductId, [Range(1, int.MaxValue)] int Page = 1, [Range(1, 100)] int PageSize = 20);
+public record MovementQuery(int ProductId, [Range(1, 1_000_000)] int Page = 1, [Range(1, 100)] int PageSize = 20);
 
 public record MovementDto(int MovementId, int ProductId, string ProductCode, string ProductName, int UserId, string UserName,
     int? JobId, MovementType MovementType, int Quantity, decimal UnitPrice, DateTime MovementDate,

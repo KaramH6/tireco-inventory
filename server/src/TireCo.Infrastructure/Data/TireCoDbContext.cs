@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 using TireCo.Core.Entities;
 using TireCo.Core.Interfaces;
 
@@ -17,4 +18,10 @@ public class TireCoDbContext(DbContextOptions<TireCoDbContext> options) : DbCont
 
     protected override void OnModelCreating(ModelBuilder modelBuilder) =>
         modelBuilder.ApplyConfigurationsFromAssembly(typeof(TireCoDbContext).Assembly);
+
+    // SQL Server's datetime2 forgets that a date is UTC; without this the API sends it with no "Z" and the app shows the wrong hour.
+    protected override void ConfigureConventions(ModelConfigurationBuilder configurationBuilder) =>
+        configurationBuilder.Properties<DateTime>().HaveConversion<UtcConverter>();
+
+    private class UtcConverter() : ValueConverter<DateTime, DateTime>(v => v, v => DateTime.SpecifyKind(v, DateTimeKind.Utc));
 }
