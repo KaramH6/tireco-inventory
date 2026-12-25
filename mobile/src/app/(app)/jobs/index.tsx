@@ -25,7 +25,7 @@ export default function Jobs() {
   const [status, setStatus] = useState<JobStatus | undefined>('Open');
   const { data, error } = useLoad<JobListItem[]>('/api/jobs', { status, search: useDebounced(search) });
   return (
-    <Screen title="Jobs" action={<DarkButton label="+ Open Job" onPress={() => router.push('/jobs/new')} />}>
+    <Screen title="Jobs" action={<DarkButton label="+ Open Job" onPress={() => router.navigate('/jobs/new')} />}>
       <SearchBar value={search} onChangeText={setSearch} placeholder="Search by plate or job number" />
       <Chips options={filters} value={status} onChange={setStatus} />
       {!!error && <ErrorBanner message={error} />}
@@ -33,7 +33,7 @@ export default function Jobs() {
         {data?.map((j) => (
           <Pressable
             key={j.jobId} accessibilityRole="button" accessibilityLabel={`${j.jobNumber}, ${j.plateNumber}, ${j.status}`}
-            onPress={() => router.push(`/jobs/${j.jobId}`)} style={styles.row}>
+            onPress={() => router.navigate(`/jobs/${j.jobId}`)} style={styles.row}>
             <View style={{ flex: 1, gap: 2 }}>
               <Text style={styles.number}>{j.jobNumber}</Text>
               <Text style={styles.value}>{j.plateNumber} · {j.make} {j.model}</Text>
