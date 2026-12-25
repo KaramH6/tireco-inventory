@@ -25,7 +25,7 @@ export default function Users() {
   const unlock = async (id: number) => { if (await run(() => api.post(`/api/users/${id}/unlock`))) reload(); };
 
   return (
-    <Screen title="Users" action={<DarkButton label="+ Add User" onPress={() => router.push('/users/form')} />}>
+    <Screen title="Users" action={<DarkButton label="+ Add User" onPress={() => router.navigate('/users/form')} />}>
       <SearchBar value={search} onChangeText={setSearch} placeholder="Search users" />
       {!!(loadError || error) && <ErrorBanner message={(loadError ?? error)!} />}
       <Card style={{ padding: 0 }}>
@@ -35,7 +35,7 @@ export default function Users() {
             <View key={u.userId} style={styles.row}>
               <Pressable
                 accessibilityRole="button" accessibilityLabel={`Edit ${u.fullName}`}
-                onPress={() => router.push({ pathname: '/users/form', params: { id: u.userId } })} style={styles.main}>
+                onPress={() => router.navigate({ pathname: '/users/form', params: { id: u.userId } })} style={styles.main}>
                 <View style={styles.avatar}><Text style={styles.avatarText}>{initials(u.fullName)}</Text></View>
                 <View style={{ flex: 1, gap: 2 }}>
                   <Text style={styles.name}>{u.fullName}</Text>

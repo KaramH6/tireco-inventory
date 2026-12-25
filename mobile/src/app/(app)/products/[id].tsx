@@ -62,7 +62,7 @@ export default function ProductDetails() {
 
           {isManager && (
             <View style={{ gap: spacing.sm }}>
-              <PrimaryButton label="Edit product" onPress={() => router.push({ pathname: '/products/form', params: { id } })} />
+              <PrimaryButton label="Edit product" onPress={() => router.navigate({ pathname: '/products/form', params: { id } })} />
               <OutlineButton label={p.isActive ? 'Deactivate' : 'Activate'} disabled={busy} onPress={toggleActive} />
               <OutlineButton label="Delete" disabled={busy} onPress={remove} />
             </View>

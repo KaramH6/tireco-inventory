@@ -42,7 +42,7 @@ export default function Home() {
         {/* Only the Manager has no Account tab, so only their avatar is a button. */}
         <Pressable
           disabled={role !== 'Inventory Manager'} accessibilityRole="button" accessibilityLabel="Account"
-          onPress={() => router.push('/account')} style={styles.avatar}>
+          onPress={() => router.navigate('/account')} style={styles.avatar}>
           <Text style={styles.avatarText}>{initials(user?.fullName ?? '')}</Text>
         </Pressable>
       </View>
@@ -61,24 +61,24 @@ export default function Home() {
         <>
           <View style={styles.sectionHead}>
             <Text accessibilityRole="header" style={styles.section}>Low-Stock Alerts</Text>
-            <TextButton label="View all" onPress={() => router.push('/products/low-stock', { withAnchor: true })} />
+            <TextButton label="View all" onPress={() => router.navigate('/products/low-stock', { withAnchor: true })} />
           </View>
           <Card style={{ padding: 0 }}>
             {data.lowStockItems.slice(0, 3).map((p) => (
-              <ProductRow key={p.productId} product={p} compact onPress={() => router.push(`/products/${p.productId}`, { withAnchor: true })} />
+              <ProductRow key={p.productId} product={p} compact onPress={() => router.navigate(`/products/${p.productId}`, { withAnchor: true })} />
             ))}
             {!data.lowStockItems.length && <Text style={styles.empty}>Nothing is running low.</Text>}
           </Card>
 
           <View style={styles.sectionHead}>
             <Text accessibilityRole="header" style={styles.section}>Open Jobs</Text>
-            <TextButton label="View all" onPress={() => router.push('/jobs')} />
+            <TextButton label="View all" onPress={() => router.navigate('/jobs')} />
           </View>
           <Card style={{ padding: 0 }}>
             {jobs?.slice(0, 3).map((j) => (
               <Pressable
                 key={j.jobId} accessibilityRole="button" accessibilityLabel={`${j.jobNumber}, ${j.plateNumber}, parts ${money(j.totalPartsCost)}`}
-                onPress={() => router.push(`/jobs/${j.jobId}`, { withAnchor: true })} style={styles.job}>
+                onPress={() => router.navigate(`/jobs/${j.jobId}`, { withAnchor: true })} style={styles.job}>
                 <Text style={styles.plate}>{j.plateNumber} · {j.make} {j.model}</Text>
                 <Text style={styles.cost}>{money(j.totalPartsCost)}</Text>
               </Pressable>

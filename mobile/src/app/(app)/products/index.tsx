@@ -53,18 +53,18 @@ export default function Products() {
   return (
     <Screen
       title="Products"
-      action={isManager ? <DarkButton label="+ Add Product" onPress={() => router.push('/products/form')} /> : undefined}>
+      action={isManager ? <DarkButton label="+ Add Product" onPress={() => router.navigate('/products/form')} /> : undefined}>
       <SearchBar value={search} onChangeText={setSearch} placeholder="Search by code or name" />
       <Chips options={statuses} value={status} onChange={setStatus} />
       <Select
         label="Category" value={categoryId} onChange={setCategoryId}
         options={[{ label: 'All', value: undefined }, ...(categories ?? []).map((c) => ({ label: c.name, value: c.categoryId }))]}
       />
-      {isManager && <TextButton label="Manage categories" onPress={() => router.push('/products/categories')} />}
+      {isManager && <TextButton label="Manage categories" onPress={() => router.navigate('/products/categories')} />}
       {!!error && <ErrorBanner message={error} />}
       {/* One scrolling page (not a fixed header over a FlatList), so results stay reachable when the keyboard is open. */}
       <Card style={{ padding: 0 }}>
-        {items?.map((p) => <ProductRow key={p.productId} product={p} onPress={() => router.push(`/products/${p.productId}`)} />)}
+        {items?.map((p) => <ProductRow key={p.productId} product={p} onPress={() => router.navigate(`/products/${p.productId}`)} />)}
         {items && !items.length && <Text style={styles.empty}>No products match.</Text>}
       </Card>
       {items && items.length < total && <TextButton label={`Load more (${items.length} of ${total})`} onPress={() => void fetchPage(Math.floor(items.length / PAGE_SIZE) + 1)} />}
