@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { StyleSheet, Text } from 'react-native';
 import { api } from '@/api/client';
-import { useSubmit } from '@/api/hooks';
+import { useLoad, useSubmit } from '@/api/hooks';
 import { useAuth } from '@/auth/AuthContext';
 import { PrimaryButton } from '@/components/Buttons';
 import { Chips } from '@/components/Chips';
@@ -11,12 +11,11 @@ import { FormField } from '@/components/FormField';
 import { ProductPicker } from '@/components/ProductPicker';
 import { Screen } from '@/components/Screen';
 import { Stepper } from '@/components/Stepper';
+import { movementLabel } from '@/lib/format';
 import { colors, radius, spacing, typography } from '@/theme';
-import type { MovementResult, MovementType, ProductListItem } from '@/types/api';
+import type { MovementResult, MovementType, ProductDetail, ProductListItem } from '@/types/api';
 
-const tabs: { label: string; value: MovementType }[] = [
-  { label: 'Stock In', value: 'StockIn' }, { label: 'Stock Out', value: 'StockOut' }, { label: 'Adjustment', value: 'Adjustment' },
-];
+const tabs = (Object.keys(movementLabel) as MovementType[]).map((value) => ({ label: movementLabel[value], value }));
 const endpoints: Record<MovementType, string> = {
   StockIn: '/api/stock-movements/stock-in', StockOut: '/api/stock-movements/stock-out', Adjustment: '/api/stock-movements/adjustment',
 };
@@ -24,13 +23,16 @@ const endpoints: Record<MovementType, string> = {
 export default function Stock() {
   const { role } = useAuth();
   const [tab, setTab] = useState<MovementType>('StockIn');
-  const [product, setProduct] = useState<ProductListItem | null>(null);
+  const [picked, setPicked] = useState<ProductListItem | null>(null);
+  // Loaded again whenever the tab is opened, because a job may have used the product meanwhile.
+  const { data: current, reload } = useLoad<ProductDetail>(picked && `/api/products/${picked.productId}`);
+  const product = picked && current?.productId === picked.productId ? current : picked;
   const [quantity, setQuantity] = useState(1);
   const [supplier, setSupplier] = useState('');
   const [note, setNote] = useState('');
   const [reason, setReason] = useState('');
   const [saved, setSaved] = useState('');
-  const { busy, error, fields, run } = useSubmit();
+  const { busy, error, fields, run, clear } = useSubmit();
 
   // Preview of the quantity after saving; the server stays the authority.
   const onHand = product?.quantityOnHand ?? 0;
@@ -38,6 +40,7 @@ export default function Stock() {
 
   const save = async () => {
     if (!product) return;
+    setSaved('');
     const body = {
       StockIn: { productId: product.productId, quantity, movementDate: null, supplierName: supplier || null, deliveryNoteNo: note || null },
       StockOut: { productId: product.productId, quantity, reason },
@@ -46,7 +49,7 @@ export default function Stock() {
     let result: MovementResult | undefined;
     const confirm = tab === 'StockOut' ? () => confirmDialog('Confirm Stock Out', `Remove ${quantity} of ${product.name} from stock?`, 'Stock Out') : undefined;
     if (await run(async () => { result = await api.post<MovementResult>(endpoints[tab], body); }, confirm) && result) {
-      setProduct({ ...product, quantityOnHand: result.newQuantityOnHand });
+      reload();
       setSaved(`Saved. New quantity on hand: ${result.newQuantityOnHand}`);
       setQuantity(1); setReason(''); setSupplier(''); setNote('');
     }
@@ -54,11 +57,9 @@ export default function Stock() {
 
   return (
     <Screen title="Record Stock Movement">
-      <Chips options={role === 'Inventory Manager' ? tabs : tabs.slice(0, 2)} value={tab} onChange={(t) => { setTab(t); setSaved(''); }} />
-      {!!error && <ErrorBanner message={error} />}
-      {!!saved && <Text accessibilityLiveRegion="polite" style={styles.saved}>{saved}</Text>}
+      <Chips options={role === 'Inventory Manager' ? tabs : tabs.slice(0, 2)} value={tab} onChange={(t) => { setTab(t); setSaved(''); clear(); }} />
       <Text style={styles.label}>Product</Text>
-      <ProductPicker selected={product} onSelect={setProduct} />
+      <ProductPicker selected={product} onSelect={setPicked} />
       {!!fields.productId && <Text style={styles.error}>{fields.productId[0]}</Text>}
 
       <Text style={styles.label}>{tab === 'Adjustment' ? 'Counted quantity' : 'Quantity'}</Text>
@@ -74,7 +75,9 @@ export default function Stock() {
         <FormField label="Reason" value={reason} onChangeText={setReason} error={fields.reason?.[0]} />
       )}
       {product && <Text style={styles.banner}>New quantity on hand after saving: <Text style={{ fontWeight: '700' }}>{Number.isFinite(after) ? after : '-'}</Text></Text>}
-      <PrimaryButton label="Save Movement" disabled={busy || !product} onPress={save} />
+      {!!error && <ErrorBanner message={error} />}
+      {!!saved && <Text accessibilityLiveRegion="polite" style={styles.saved}>{saved}</Text>}
+      <PrimaryButton label="Save Movement" disabled={busy || !product || !Number.isFinite(quantity)} onPress={save} />
     </Screen>
   );
 }

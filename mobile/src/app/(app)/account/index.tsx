@@ -18,6 +18,7 @@ export default function Account() {
   const { busy, error, fields, run } = useSubmit();
 
   const change = async () => {
+    setChanged(false);
     const ok = await run(() => api.post('/api/auth/change-password', form));
     setChanged(ok);
     if (ok) setForm({ currentPassword: '', newPassword: '' });
@@ -31,11 +32,11 @@ export default function Account() {
         {role && <StatusBadge label={role} tone="accent" />}
       </Card>
       <Text accessibilityRole="header" style={styles.heading}>Change password</Text>
-      {!!error && <ErrorBanner message={error} />}
-      {changed && <Text accessibilityLiveRegion="polite" style={styles.saved}>Password changed.</Text>}
       <FormField label="Current password" secureTextEntry value={form.currentPassword} error={fields.currentPassword?.[0]} onChangeText={(v) => setForm({ ...form, currentPassword: v })} />
       <FormField label="New password" secureTextEntry value={form.newPassword} error={fields.newPassword?.[0]} onChangeText={(v) => setForm({ ...form, newPassword: v })} />
+      {!!error && <ErrorBanner message={error} />}
       <PrimaryButton label="Change password" disabled={busy} onPress={change} />
+      {changed && <Text accessibilityLiveRegion="polite" style={styles.saved}>Password changed.</Text>}
       <OutlineButton label="Log out" onPress={logout} />
     </Screen>
   );

@@ -22,11 +22,12 @@ public class UserService(IDataAccess db, IPasswordHasher<User> hasher) : IUserSe
     public async Task<UserDto> CreateAsync(CreateUserRequest request, CancellationToken ct)
     {
         await EnsureRoleAsync(request.RoleId, ct);
-        if (await db.Users.AnyAsync(u => u.Username == request.Username, ct))
+        var username = request.Username.Trim();   // the login screen trims too
+        if (await db.Users.AnyAsync(u => u.Username == username, ct))
             throw new BusinessRuleException("Username is already taken.", nameof(request.Username));
         await db.EnsurePasswordLengthAsync(request.Password, nameof(request.Password), ct);
 
-        var user = new User { FullName = request.FullName, Username = request.Username, RoleId = request.RoleId };
+        var user = new User { FullName = request.FullName, Username = username, RoleId = request.RoleId };
         user.PasswordHash = hasher.HashPassword(user, request.Password);
         db.Users.Add(user);
         await db.SaveChangesAsync(ct);

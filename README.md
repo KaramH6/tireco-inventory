@@ -35,7 +35,7 @@ npm install
 npx expo start              # press w for the browser (http://localhost:8081)
 ```
 
-**On the iPhone** the API must be reachable over HTTPS from the phone: create a Visual Studio dev tunnel (or the `devtunnel` CLI) for port 5080 and put its URL in `mobile/.env` as `EXPO_PUBLIC_API_URL`. Then scan the QR code from `npx expo start` with Expo Go (signed in to the same Expo account).
+**On the iPhone** the API must be reachable over HTTPS from the phone: create a dev tunnel for port 5080 that allows anonymous access (`devtunnel host -p 5080 --allow-anonymous`, or a public Visual Studio dev tunnel) and put its URL in `mobile/.env` as `EXPO_PUBLIC_API_URL`. Then scan the QR code from `npx expo start` with Expo Go (signed in to the same Expo account).
 
 ## Tests
 

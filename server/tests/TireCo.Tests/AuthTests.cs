@@ -71,4 +71,12 @@ public class AuthTests(ApiFactory factory) : IClassFixture<ApiFactory>
 
         Assert.Equal(HttpStatusCode.BadRequest, (await client.SendAsync(request)).StatusCode);
     }
+
+    [Fact]
+    public async Task Wrong_passwords_sent_at_the_same_moment_all_count()
+    {
+        var username = await factory.CreateUserAsync();
+        await Task.WhenAll(Enumerable.Range(0, 5).Select(_ => Login(username, "nope")));
+        Assert.Equal(HttpStatusCode.Forbidden, (await Login(username, ApiFactory.Password)).StatusCode);
+    }
 }

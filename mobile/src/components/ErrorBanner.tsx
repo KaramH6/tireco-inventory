@@ -5,7 +5,7 @@ import { colors, radius, spacing, typography } from '@/theme';
 export function ErrorBanner({ message }: { message: string }) {
   return (
     <View accessibilityRole="alert" accessibilityLiveRegion="assertive" style={styles.banner}>
-      <Ionicons name="warning-outline" size={16} color={colors.text} />
+      <Ionicons name="warning-outline" size={16} color={colors.danger} />
       <Text style={styles.text}>{message}</Text>
     </View>
   );
@@ -13,8 +13,8 @@ export function ErrorBanner({ message }: { message: string }) {
 
 const styles = StyleSheet.create({
   banner: {
-    flexDirection: 'row', gap: spacing.sm, padding: spacing.md, backgroundColor: colors.surfaceMuted,
-    borderColor: colors.border, borderWidth: 1, borderRadius: radius.sm,
+    flexDirection: 'row', gap: spacing.sm, padding: spacing.md, backgroundColor: colors.dangerBg,
+    borderColor: colors.danger, borderWidth: 1, borderRadius: radius.sm,
   },
-  text: { flex: 1, ...typography.input, color: colors.text },
+  text: { flex: 1, ...typography.input, color: colors.danger },
 });

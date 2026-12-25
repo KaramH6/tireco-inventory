@@ -2,7 +2,7 @@ import type { AuthResponse } from '@/types/api';
 
 const baseUrl = process.env.EXPO_PUBLIC_API_URL ?? 'http://localhost:5080';
 
-// receivedAt lets us tell when the token is past half its life.
+// receivedAt lets us tell how old the token is.
 export type Session = { auth: AuthResponse; receivedAt: number };
 
 export class ApiError extends Error {
@@ -26,13 +26,15 @@ function setSession(next: Session | null) {
   onSessionChange(next);
 }
 
-async function refreshIfStale() {
+// Renews the token once it is older than 1/20 of its life (a minute of the default 20), so the session
+// ends after the full idle time and not earlier. Called before every request and on every touch.
+export async function refreshIfStale() {
   if (!session) return;
   const { auth, receivedAt } = session;
   const lifetime = new Date(auth.expiresAt).getTime() - receivedAt;
-  if (Date.now() - receivedAt < lifetime / 2) return;
+  if (Date.now() - receivedAt < lifetime / 20) return;
   refreshing ??= request<AuthResponse>('POST', '/api/auth/refresh', undefined, false)
-    .then((fresh) => setSession({ auth: fresh, receivedAt: Date.now() }))
+    .then((fresh) => { if (session) setSession({ auth: fresh, receivedAt: Date.now() }); }) // not after a log out
     .catch(() => {}) // a real failure (expired, locked) surfaces as 401/403 on the next call
     .finally(() => { refreshing = null; });
   await refreshing;
@@ -44,7 +46,12 @@ const camel = (s: string) => s.charAt(0).toLowerCase() + s.slice(1);
 async function toApiError(res: Response): Promise<ApiError> {
   const problem = await res.json().catch(() => null);
   const errors: Record<string, string[]> = {};
-  for (const [field, messages] of Object.entries<string[]>(problem?.errors ?? {})) errors[camel(field)] = messages;
+  for (const [field, messages] of Object.entries<string[]>(problem?.errors ?? {})) {
+    if (field === 'request') continue; // added by ASP.NET next to the real field when a value cannot be read
+    // "$.unitPrice" is a value that is not a number; ASP.NET's own text for it is technical.
+    if (field.startsWith('$.')) errors[camel(field.slice(2))] = ['Enter a valid number.'];
+    else errors[camel(field)] = messages;
+  }
   return new ApiError(res.status, problem?.detail ?? problem?.title ?? `Request failed (${res.status})`, errors);
 }
 

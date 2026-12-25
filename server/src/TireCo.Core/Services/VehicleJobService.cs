@@ -26,14 +26,14 @@ public class VehicleJobService(IDataAccess db, IStockMovementService movements) 
     {
         var now = DateTime.UtcNow;
         var prefix = $"JOB-{now.Year}-";
-        var last = await db.VehicleJobs.Where(j => j.JobNumber.StartsWith(prefix)).OrderByDescending(j => j.JobNumber)
+        var last = await db.VehicleJobs.Where(j => j.JobNumber.StartsWith(prefix)).OrderByDescending(j => j.JobId)
             .Select(j => j.JobNumber).FirstOrDefaultAsync(ct);
         var next = last is null ? 1 : int.Parse(last[prefix.Length..]) + 1;
 
-        // shortcut: two simultaneous opens can pick the same number; the unique index rejects the second, upgrade to a sequence.
+        // shortcut: two simultaneous opens can pick the same number; the unique index rejects the second (409, try again), upgrade to a sequence.
         var job = new VehicleJob
         {
-            OpenedByUserId = userId, JobNumber = $"{prefix}{next:D4}", PlateNumber = r.PlateNumber, Make = r.Make,
+            OpenedByUserId = userId, JobNumber = $"{prefix}{next:D4}", PlateNumber = r.PlateNumber.Trim(), Make = r.Make,
             Model = r.Model, DateOpened = now,
         };
         db.VehicleJobs.Add(job);

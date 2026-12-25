@@ -21,9 +21,11 @@ public class AuthService(IDataAccess db, IPasswordHasher<User> hasher, ITokenIss
 
         if (hasher.VerifyHashedPassword(user, user.PasswordHash, request.Password) == PasswordVerificationResult.Failed)
         {
-            user.FailedLoginCount++;
-            user.IsLocked = user.FailedLoginCount >= await db.GetIntSettingAsync(SettingKeys.LockoutLimit, ct);
-            await db.SaveChangesAsync(ct);
+            // Counted inside the database, so wrong passwords sent at the same moment cannot overwrite each other's count.
+            var limit = await db.GetIntSettingAsync(SettingKeys.LockoutLimit, ct);
+            await db.Users.Where(u => u.UserId == user.UserId).ExecuteUpdateAsync(s => s
+                .SetProperty(u => u.FailedLoginCount, u => u.FailedLoginCount + 1)
+                .SetProperty(u => u.IsLocked, u => u.FailedLoginCount + 1 >= limit), ct);
             throw new UnauthorizedException(BadCredentials);
         }
 

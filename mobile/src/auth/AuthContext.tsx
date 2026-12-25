@@ -1,6 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
 import { View } from 'react-native';
-import { api, bindSession, type Session } from '@/api/client';
+import { api, bindSession, refreshIfStale, type Session } from '@/api/client';
 import type { AuthResponse, CurrentUser, Role } from '@/types/api';
 import { tokenStorage } from './tokenStorage';
 
@@ -37,8 +37,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     tokenStorage.get().then((raw) => {
       const saved: Session | null = raw ? JSON.parse(raw) : null;
       update(saved && new Date(saved.auth.expiresAt) > new Date() ? saved : null);
-      setLoading(false);
-    });
+    }).catch(() => update(null)) // unreadable storage means signing in again, not a blank app
+      .finally(() => setLoading(false));
   }, [update]);
 
   const login = useCallback(async (username: string, password: string) => {
@@ -49,7 +49,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const logout = useCallback(async () => update(null), [update]);
 
   // Inactivity logout after SessionTimeoutMinutes (= the token lifetime the server issued).
-  // Any touch or click restarts the timer.
+  // Any touch or click restarts the timer and keeps the token as fresh as the timer.
   const restartIdleTimer = useCallback(() => {
     clearTimeout(idleTimer.current);
     if (!session) return;
@@ -64,7 +64,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const user = session?.auth.user ?? null;
   return (
     <AuthContext.Provider value={{ user, role: user?.role ?? null, loading, login, logout }}>
-      <View style={{ flex: 1 }} onStartShouldSetResponderCapture={() => { restartIdleTimer(); return false; }}>
+      <View style={{ flex: 1 }} onStartShouldSetResponderCapture={() => { restartIdleTimer(); void refreshIfStale(); return false; }}>
         {children}
       </View>
     </AuthContext.Provider>

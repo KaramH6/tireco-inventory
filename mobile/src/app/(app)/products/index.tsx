@@ -29,7 +29,7 @@ export default function Products() {
   const term = useDebounced(search);
   const [status, setStatus] = useState<StockStatus | undefined>();
   const [categoryId, setCategoryId] = useState<number | undefined>();
-  const [items, setItems] = useState<ProductListItem[]>([]);
+  const [items, setItems] = useState<ProductListItem[] | null>(null);
   const [total, setTotal] = useState(0);
   const [error, setError] = useState('');
   const latest = useRef(0);
@@ -41,7 +41,7 @@ export default function Products() {
     try {
       const res = await api.get<PagedResult<ProductListItem>>('/api/products', { search: term, status, categoryId, page, pageSize: PAGE_SIZE });
       if (id !== latest.current) return;
-      setItems((prev) => (page === 1 ? res.items : [...prev, ...res.items]));
+      setItems((prev) => (page === 1 ? res.items : [...(prev ?? []), ...res.items]));
       setTotal(res.totalCount);
       setError('');
     } catch (e) {
@@ -64,10 +64,10 @@ export default function Products() {
       {!!error && <ErrorBanner message={error} />}
       {/* One scrolling page (not a fixed header over a FlatList), so results stay reachable when the keyboard is open. */}
       <Card style={{ padding: 0 }}>
-        {items.map((p) => <ProductRow key={p.productId} product={p} onPress={() => router.push(`/products/${p.productId}`)} />)}
-        {!items.length && <Text style={styles.empty}>No products match.</Text>}
+        {items?.map((p) => <ProductRow key={p.productId} product={p} onPress={() => router.push(`/products/${p.productId}`)} />)}
+        {items && !items.length && <Text style={styles.empty}>No products match.</Text>}
       </Card>
-      {items.length < total && <TextButton label={`Load more (${items.length} of ${total})`} onPress={() => void fetchPage(Math.floor(items.length / PAGE_SIZE) + 1)} />}
+      {items && items.length < total && <TextButton label={`Load more (${items.length} of ${total})`} onPress={() => void fetchPage(Math.floor(items.length / PAGE_SIZE) + 1)} />}
     </Screen>
   );
 }

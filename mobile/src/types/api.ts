@@ -32,7 +32,7 @@ export type PagedResult<T> = { items: T[]; page: number; pageSize: number; total
 // Catalogue
 export type CategoryDto = { categoryId: number; name: string };
 export type CategoryRequest = { name: string };
-export type ProductQuery = { search?: string; categoryId?: number; status?: StockStatus; page?: number; pageSize?: number };
+export type ProductQuery = { search?: string; categoryId?: number; status?: StockStatus; isActive?: boolean; page?: number; pageSize?: number };
 export type ProductListItem = {
   productId: number; code: string; name: string; categoryName: string; unitAbbreviation: string;
   unitPrice: number; quantityOnHand: number; minimumStockLevel: number; status: StockStatus; isActive: boolean;
@@ -82,7 +82,7 @@ export type IssuePartRequest = { productId: number; quantity: number };
 
 // Reports
 export type ReportFilter = {
-  from?: string; to?: string; categoryId?: number; productId?: number; type?: MovementType; userId?: number; plate?: string;
+  from?: string; to?: string; categoryId?: number; product?: string; type?: MovementType; user?: string; plate?: string;
 };
 export type CurrentStockRow = {
   code: string; name: string; category: string; unit: string; quantityOnHand: number;
@@ -95,6 +95,7 @@ export type LowStockRow = {
 export type MovementHistoryRow = {
   movementDate: string; productCode: string; productName: string; movementType: MovementType;
   quantity: number; unitPrice: number; userName: string; jobNumber: string | null; reason: string | null;
+  supplierName: string | null; deliveryNoteNo: string | null;
 };
 export type PartsUsedRow = { jobNumber: string; plateNumber: string; partCount: number; totalCost: number };
 

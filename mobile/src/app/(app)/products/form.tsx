@@ -8,7 +8,6 @@ import { ErrorBanner } from '@/components/ErrorBanner';
 import { FormField } from '@/components/FormField';
 import { Screen } from '@/components/Screen';
 import { Select } from '@/components/Select';
-import { num } from '@/lib/format';
 import { spacing } from '@/theme';
 import type { CategoryDto, ProductDetail, UnitDto } from '@/types/api';
 
@@ -46,19 +45,19 @@ function ProductForm({ id, product: p, lists }: { id?: string; product?: Product
   );
 
   const save = async () => {
+    // Numbers go as typed: the API reads them and names the field when one is blank or not a number.
     const shared = {
-      code: f.code, name: f.name, categoryId, unitId, unitPrice: num(f.unitPrice), description: f.description || null,
+      code: f.code, name: f.name, categoryId, unitId, unitPrice: f.unitPrice.trim(), description: f.description || null,
     };
-    const minimum = num(f.minimumStockLevel);
+    const minimum = f.minimumStockLevel.trim();
     const ok = await run(() => id
       ? api.put(`/api/products/${id}`, { ...shared, minimumStockLevel: minimum })
-      : api.post('/api/products', { ...shared, openingQuantity: num(f.openingQuantity) || 0, minimumStockLevel: Number.isNaN(minimum) ? null : minimum }));
+      : api.post('/api/products', { ...shared, openingQuantity: f.openingQuantity.trim() || 0, minimumStockLevel: minimum || null }));
     if (ok) router.back();
   };
 
   return (
     <View style={{ gap: spacing.md }}>
-      {!!error && <ErrorBanner message={error} />}
       {text('code', 'Product code')}
       {text('name', 'Name')}
       <Select label="Category" value={categoryId} onChange={setCategoryId} error={fields.categoryId?.[0]} options={lists.categories.map((c) => ({ label: c.name, value: c.categoryId }))} />
@@ -67,6 +66,7 @@ function ProductForm({ id, product: p, lists }: { id?: string; product?: Product
       {!id && text('openingQuantity', 'Opening quantity', true)}
       {text('minimumStockLevel', id ? 'Minimum stock level' : 'Minimum stock level (blank = default)', true)}
       {text('description', 'Description')}
+      {!!error && <ErrorBanner message={error} />}
       <PrimaryButton label={id ? 'Save changes' : 'Add product'} disabled={busy} onPress={save} />
     </View>
   );

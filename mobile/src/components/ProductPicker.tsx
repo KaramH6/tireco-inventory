@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useLoad, useDebounced } from '@/api/hooks';
 import { Card } from '@/components/Card';
+import { ErrorBanner } from '@/components/ErrorBanner';
 import { SearchBar } from '@/components/SearchBar';
 import { colors, spacing, typography } from '@/theme';
 import type { PagedResult, ProductListItem } from '@/types/api';
@@ -12,7 +13,7 @@ type Props = { selected: ProductListItem | null; onSelect: (p: ProductListItem |
 export function ProductPicker({ selected, onSelect }: Props) {
   const [search, setSearch] = useState('');
   const term = useDebounced(search);
-  const { data } = useLoad<PagedResult<ProductListItem>>(selected ? null : '/api/products', { search: term, pageSize: 8 });
+  const { data, error } = useLoad<PagedResult<ProductListItem>>(selected ? null : '/api/products', { search: term, isActive: true, pageSize: 8 });
 
   if (selected) {
     return (
@@ -29,6 +30,7 @@ export function ProductPicker({ selected, onSelect }: Props) {
   return (
     <View style={{ gap: spacing.sm }}>
       <SearchBar value={search} onChangeText={setSearch} placeholder="Search product by code or name" />
+      {!!error && <ErrorBanner message={error} />}
       <Card style={{ padding: 0 }}>
         {data?.items.map((p) => (
           <Pressable key={p.productId} accessibilityRole="button" accessibilityLabel={`Select ${p.name}`} onPress={() => onSelect(p)} style={styles.option}>

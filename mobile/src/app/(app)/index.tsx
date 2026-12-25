@@ -8,7 +8,8 @@ import { ErrorBanner } from '@/components/ErrorBanner';
 import { ProductRow } from '@/components/ProductRow';
 import { Screen } from '@/components/Screen';
 import { StatusBadge } from '@/components/StatusBadge';
-import { initials, money } from '@/lib/format';
+import { initials } from '@/lib/format';
+import { useMoney, useSettings } from '@/settings/SettingsContext';
 import { colors, radius, spacing, typography } from '@/theme';
 import type { DashboardDto, JobListItem } from '@/types/api';
 
@@ -20,6 +21,8 @@ const greeting = () => {
 export default function Home() {
   const { user, role } = useAuth();
   const router = useRouter();
+  const { settings } = useSettings();
+  const money = useMoney();
   const { data, error } = useLoad<DashboardDto>('/api/dashboard');
   // The Administrator has no products or jobs, only the counts.
   const showsWork = role === 'Inventory Manager' || role === 'Storekeeper';
@@ -32,7 +35,10 @@ export default function Home() {
   return (
     <Screen>
       <View style={styles.top}>
-        <Text accessibilityRole="header" style={styles.greeting}>{greeting()}, {user?.fullName.split(' ')[0]}</Text>
+        <View style={{ flex: 1 }}>
+          <Text style={styles.garage}>{settings?.garageName}</Text>
+          <Text accessibilityRole="header" style={styles.greeting}>{greeting()}, {user?.fullName.split(' ')[0]}</Text>
+        </View>
         {/* Only the Manager has no Account tab, so only their avatar is a button. */}
         <Pressable
           disabled={role !== 'Inventory Manager'} accessibilityRole="button" accessibilityLabel="Account"
@@ -55,11 +61,11 @@ export default function Home() {
         <>
           <View style={styles.sectionHead}>
             <Text accessibilityRole="header" style={styles.section}>Low-Stock Alerts</Text>
-            <TextButton label="View all" onPress={() => router.push('/products/low-stock')} />
+            <TextButton label="View all" onPress={() => router.push('/products/low-stock', { withAnchor: true })} />
           </View>
           <Card style={{ padding: 0 }}>
             {data.lowStockItems.slice(0, 3).map((p) => (
-              <ProductRow key={p.productId} product={p} compact onPress={() => router.push(`/products/${p.productId}`)} />
+              <ProductRow key={p.productId} product={p} compact onPress={() => router.push(`/products/${p.productId}`, { withAnchor: true })} />
             ))}
             {!data.lowStockItems.length && <Text style={styles.empty}>Nothing is running low.</Text>}
           </Card>
@@ -72,7 +78,7 @@ export default function Home() {
             {jobs?.slice(0, 3).map((j) => (
               <Pressable
                 key={j.jobId} accessibilityRole="button" accessibilityLabel={`${j.jobNumber}, ${j.plateNumber}, parts ${money(j.totalPartsCost)}`}
-                onPress={() => router.push(`/jobs/${j.jobId}`)} style={styles.job}>
+                onPress={() => router.push(`/jobs/${j.jobId}`, { withAnchor: true })} style={styles.job}>
                 <Text style={styles.plate}>{j.plateNumber} · {j.make} {j.model}</Text>
                 <Text style={styles.cost}>{money(j.totalPartsCost)}</Text>
               </Pressable>
@@ -87,7 +93,8 @@ export default function Home() {
 
 const styles = StyleSheet.create({
   top: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: spacing.md },
-  greeting: { ...typography.title, color: colors.charcoal, flex: 1 },
+  garage: { ...typography.label, color: colors.primary },
+  greeting: { ...typography.title, color: colors.charcoal },
   avatar: { width: 40, height: 40, borderRadius: radius.pill, backgroundColor: colors.charcoal, alignItems: 'center', justifyContent: 'center' },
   avatarText: { ...typography.label, color: colors.primaryText },
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.md },

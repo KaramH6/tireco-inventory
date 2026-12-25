@@ -11,7 +11,8 @@ import { ProductPicker } from '@/components/ProductPicker';
 import { Screen } from '@/components/Screen';
 import { Stepper } from '@/components/Stepper';
 import { StatusBadge } from '@/components/StatusBadge';
-import { date, money } from '@/lib/format';
+import { date } from '@/lib/format';
+import { useMoney } from '@/settings/SettingsContext';
 import { colors, spacing, typography } from '@/theme';
 import type { JobDetail, ProductListItem } from '@/types/api';
 
@@ -22,16 +23,18 @@ const Fact = ({ label, value }: { label: string; value: string }) => (
 export default function JobDetails() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const { data: job, error: loadError, setData } = useLoad<JobDetail>(`/api/jobs/${id}`);
-  const { busy, error, fields, run } = useSubmit();
+  const { busy, error, fields, run, clear } = useSubmit();
+  const money = useMoney();
   const [issuing, setIssuing] = useState(false);
   const [product, setProduct] = useState<ProductListItem | null>(null);
   const [quantity, setQuantity] = useState(1);
 
+  const stopIssuing = () => { setIssuing(false); setProduct(null); setQuantity(1); clear(); };
   const issue = async () => {
     if (!product) return;
     const ask = () => confirmDialog('Issue part', `Issue ${quantity} × ${product.name} to this job? Stock is reduced immediately.`, 'Issue');
     if (await run(async () => setData(await api.post<JobDetail>(`/api/jobs/${id}/parts`, { productId: product.productId, quantity })), ask)) {
-      setIssuing(false); setProduct(null); setQuantity(1);
+      stopIssuing();
     }
   };
   const close = async () => {
@@ -41,7 +44,7 @@ export default function JobDetails() {
 
   return (
     <Screen title={job?.jobNumber ?? 'Job'} back action={job && <StatusBadge label={job.status} tone={job.status === 'Open' ? 'success' : 'neutral'} />}>
-      {!!(loadError || error) && <ErrorBanner message={(loadError ?? error)!} />}
+      {!!loadError && <ErrorBanner message={loadError} />}
       {job && (
         <>
           <Card style={{ gap: spacing.md }}>
@@ -70,14 +73,15 @@ export default function JobDetails() {
             </View>
           </Card>
 
+          {!!error && <ErrorBanner message={error} />}
           {job.status === 'Open' && (
             issuing ? (
               <Card style={{ gap: spacing.md }}>
                 <ProductPicker selected={product} onSelect={setProduct} />
                 <Stepper label="Quantity" value={quantity} onChange={setQuantity} />
                 {!!(fields.productId ?? fields.quantity) && <Text style={styles.error}>{(fields.productId ?? fields.quantity)[0]}</Text>}
-                <PrimaryButton label="Issue part" disabled={busy || !product} onPress={issue} />
-                <OutlineButton label="Cancel" onPress={() => { setIssuing(false); setProduct(null); }} />
+                <PrimaryButton label="Issue part" disabled={busy || !product || !Number.isFinite(quantity)} onPress={issue} />
+                <OutlineButton label="Cancel" onPress={stopIssuing} />
               </Card>
             ) : (
               <View style={{ gap: spacing.sm }}>

@@ -1,6 +1,7 @@
 import { Ionicons } from '@expo/vector-icons';
 import { Tabs } from 'expo-router';
 import { useAuth } from '@/auth/AuthContext';
+import { SettingsProvider } from '@/settings/SettingsContext';
 import { colors } from '@/theme';
 import type { Role } from '@/types/api';
 
@@ -28,17 +29,19 @@ const visible: Record<Role, string[]> = {
 export default function AppLayout() {
   const { role } = useAuth();
   return (
-    <Tabs screenOptions={{ headerShown: false, tabBarHideOnKeyboard: true, tabBarActiveTintColor: colors.primary, tabBarInactiveTintColor: colors.textMuted }}>
-      {tabs.map(({ name, title, icon }) => (
-        <Tabs.Screen
-          key={name} name={name}
-          options={{
-            title, tabBarAccessibilityLabel: `${title} tab`,
-            href: role && visible[role].includes(name) ? undefined : null,
-            tabBarIcon: ({ color, size }) => <Ionicons name={icon} size={size} color={color as string} />,
-          }}
-        />
-      ))}
-    </Tabs>
+    <SettingsProvider>
+      <Tabs screenOptions={{ headerShown: false, tabBarHideOnKeyboard: true, tabBarActiveTintColor: colors.primary, tabBarInactiveTintColor: colors.textMuted }}>
+        {tabs.map(({ name, title, icon }) => (
+          <Tabs.Screen
+            key={name} name={name}
+            options={{
+              title, tabBarAccessibilityLabel: `${title} tab`,
+              href: role && visible[role].includes(name) ? undefined : null,
+              tabBarIcon: ({ color, size }) => <Ionicons name={icon} size={size} color={color as string} />,
+            }}
+          />
+        ))}
+      </Tabs>
+    </SettingsProvider>
   );
 }

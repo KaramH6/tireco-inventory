@@ -65,4 +65,15 @@ public class JobTests(ApiFactory factory) : IClassFixture<ApiFactory>
         Assert.Empty(await storekeeper.GetJson<JobListItem[]>("/api/jobs?search=ZZ-9999&status=Closed"));
         Assert.Equal(HttpStatusCode.Forbidden, (await (await factory.ClientAsync(ApiFactory.Admin)).GetAsync("/api/jobs")).StatusCode);
     }
+
+    [Fact]
+    public async Task Jobs_opened_at_the_same_moment_succeed_or_are_asked_to_try_again()
+    {
+        var storekeeper = await factory.ClientAsync(ApiFactory.Storekeeper);
+        var responses = await Task.WhenAll(Enumerable.Range(0, 6).Select(_ =>
+            storekeeper.PostJson("/api/jobs", new OpenJobRequest("11-1111", "Kia", "Rio"))));
+
+        Assert.All(responses, r => Assert.Contains(r.StatusCode, new[] { HttpStatusCode.OK, HttpStatusCode.Conflict }));
+        Assert.Contains(responses, r => r.StatusCode == HttpStatusCode.OK);
+    }
 }

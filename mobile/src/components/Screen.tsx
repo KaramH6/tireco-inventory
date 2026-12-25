@@ -5,13 +5,13 @@ import { useRouter } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { colors, radius, spacing, typography } from '@/theme';
 
-type Props = { title?: string; scroll?: boolean; back?: boolean; action?: ReactNode; children?: ReactNode };
+type Props = { title?: string; back?: boolean; action?: ReactNode; children?: ReactNode };
 
 // Common page frame: safe area, background, optional header (back button, title, action) and a
-// single column that stays phone-width in a desktop browser. scroll={false} is for screens that own a FlatList.
+// single column that stays phone-width in a desktop browser.
 // On iOS the KeyboardAvoidingView shrinks the scroll area to what the keyboard leaves free, so the form stays scrollable
 // with the keyboard open (the tab bar hides meanwhile); Android resizes the window itself.
-export function Screen({ title, scroll = true, back, action, children }: Props) {
+export function Screen({ title, back, action, children }: Props) {
   const router = useRouter();
   const content = (
     <>
@@ -33,9 +33,7 @@ export function Screen({ title, scroll = true, back, action, children }: Props) 
     <SafeAreaView style={styles.safe} edges={['top', 'left', 'right']}>
       <View style={styles.page}>
         <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-          {scroll
-            ? <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled" keyboardDismissMode="interactive">{content}</ScrollView>
-            : <View style={[styles.content, { flex: 1 }]}>{content}</View>}
+          <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled" keyboardDismissMode="interactive">{content}</ScrollView>
         </KeyboardAvoidingView>
       </View>
     </SafeAreaView>
